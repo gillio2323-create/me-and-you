@@ -321,6 +321,38 @@ nav button.actif::before{content:"";position:absolute;top:0;left:25%;right:25%;h
 .qui-ligne .res{font-size:.8rem;color:var(--doux);margin-top:.35rem}
 .score{text-align:center;font-family:var(--serif);font-size:1.4rem;margin:.6rem 0 .2rem}
 
+/* ---------- Actions sur message, vocaux ---------- */
+.msg.choisi .bulle,.msg.choisi .media{outline:2px solid var(--lav);outline-offset:2px}
+.bulle.supprime{font-style:italic;opacity:.6;background:transparent!important;border:1px dashed var(--trait)!important;color:var(--doux)!important}
+.reac{display:flex;gap:1px;align-items:center}
+#feuilleMsg{position:fixed;inset:0;z-index:48;display:none;align-items:flex-end;background:rgba(0,0,0,.45)}
+#feuilleMsg.actif{display:flex}
+#feuilleMsg .feuille{width:100%;background:var(--nuit2);border-radius:26px 26px 0 0;padding:1rem 1rem calc(var(--bas) + 1rem);animation:monte .3s}
+#feuilleMsg .apercu{font-size:.88rem;color:var(--doux);text-align:center;margin-bottom:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emojis-reac{display:flex;justify-content:space-around;background:var(--verre);border-radius:999px;padding:.4rem;margin-bottom:.9rem}
+.emojis-reac button{font-size:1.75rem;padding:.15rem .3rem;border-radius:50%;transition:transform .15s}
+.emojis-reac button:active{transform:scale(1.35)}
+.emojis-reac button.mien{background:var(--trait)}
+.liste-actions button{display:flex;align-items:center;gap:.8rem;width:100%;padding:.85rem .6rem;font-size:1rem;border-radius:12px;text-align:left}
+.liste-actions button:active{background:var(--verre)}
+.liste-actions .danger{color:#ff6b8b}
+.audio{display:flex;align-items:center;gap:.6rem;padding:.55rem .8rem;border-radius:20px;min-width:210px}
+.moi .audio{background:var(--bulle);color:#fff;border-bottom-right-radius:6px}
+.elle .audio{background:var(--verre);border:1px solid var(--trait);border-bottom-left-radius:6px}
+.audio .play{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex:none;color:inherit}
+.elle .audio .play{background:var(--arc);color:var(--surArc)}
+.audio .onde{flex:1;height:26px;display:flex;align-items:center;gap:2px;position:relative}
+.audio .onde i{flex:1;border-radius:2px;background:currentColor;opacity:.35}
+.audio .onde i.lu{opacity:1}
+.audio .duree{font-size:.72rem;opacity:.85;min-width:2.4em;text-align:right}
+#enregistrement{display:none;align-items:center;gap:.7rem;padding:.5rem .7rem .7rem}
+#enregistrement.actif{display:flex}
+#enregistrement .point{width:12px;height:12px;border-radius:50%;background:#ff4d6d;animation:clignote 1s infinite}
+@keyframes clignote{50%{opacity:.2}}
+#enregistrement .temps{font-variant-numeric:tabular-nums;font-size:1rem;flex:1}
+#enregistrement .niveau{flex:2;height:24px;display:flex;align-items:center;gap:2px}
+#enregistrement .niveau i{flex:1;background:var(--arc);border-radius:2px;min-height:3px}
+
 /* ---------- Divers ---------- */
 #visionneuse{position:fixed;inset:0;z-index:50;background:rgba(5,6,18,.96);display:none;flex-direction:column;align-items:center;justify-content:center}
 #visionneuse.actif{display:flex}
@@ -374,8 +406,9 @@ nav button.actif::before{content:"";position:absolute;top:0;left:25%;right:25%;h
         <button class="rond" id="joindre" aria-label="Photo ou vidéo">📎</button>
         <input type="file" id="fichier" accept="image/*,video/*" class="cache">
         <textarea id="texte" rows="1" placeholder="Écris-lui quelque chose de doux…"></textarea>
-        <button class="rond envoi" id="envoyer" aria-label="Envoyer">➤</button>
+        <button class="rond envoi" id="envoyer" aria-label="Envoyer ou enregistrer un vocal">🎙️</button>
       </div>
+      <div id="enregistrement"><button class="rond" id="recAnnuler" aria-label="Annuler">✕</button><span class="point"></span><span class="temps" id="recTemps">0:00</span><div class="niveau" id="recNiveau"></div><button class="rond envoi" id="recEnvoyer" aria-label="Envoyer le vocal">➤</button></div>
     </div>
 
     <!-- AUJOURD'HUI -->
@@ -476,6 +509,15 @@ nav button.actif::before{content:"";position:absolute;top:0;left:25%;right:25%;h
 <!-- THÈMES -->
 <div id="themes"><div class="feuille"><h3>Choisis ton thème</h3><div class="choix-themes" id="choixThemes"></div>
   <p style="text-align:center;color:var(--doux);font-size:.78rem;margin-top:.9rem">Le thème s'applique sur ce téléphone.</p></div></div>
+
+<!-- ACTIONS SUR UN MESSAGE -->
+<div id="feuilleMsg"><div class="feuille">
+  <div class="apercu" id="fmApercu"></div>
+  <div class="emojis-reac" id="fmEmojis"></div>
+  <div class="liste-actions" id="fmActions"></div>
+  <div id="fmEdition" class="cache"><textarea class="zone" id="fmTexte" rows="3"></textarea>
+    <div class="actions-carte" style="justify-content:flex-end"><button class="petit-btn" id="fmAnnulerEd">Annuler</button><button class="petit-btn plein" id="fmEnregistrer">Enregistrer</button></div></div>
+</div></div>
 
 <div id="menu">
   <button id="mTheme">🎨 Changer le thème</button>
@@ -593,7 +635,8 @@ if(DEMO){
       async envoyer(m){ajMsg(m);if(m.de===ME&&!m.plan){
         setTimeout(()=>{C.etat[ELLE]={...C.etat[ELLE],vu:Date.now(),ecrit:Date.now(),enLigne:Date.now()};emettre('etat')},700);
         setTimeout(()=>{C.etat[ELLE].ecrit=0;emettre('etat');ajMsg({de:ELLE,texte:hasard(["Moi aussi je t'aime 🥹","Hihi 🙈","T'es trop mignon","😘😘"])})},2600)}},
-      async coeur(id,e,on){const m=C.messages.find(x=>x.id===id);m.coeurs=(m.coeurs||[]).filter(x=>x!==e);if(on)m.coeurs.push(e);emettre('messages')},
+      async reagir(id,e,em){const m=C.messages.find(x=>x.id===id);m.reactions={...(m.reactions||{})};if(em)m.reactions[e]=em;else delete m.reactions[e];m.coeurs=[];emettre('messages')},
+      async modifier(id,o){const m=C.messages.find(x=>x.id===id);Object.assign(m,o);emettre('messages')},
       ecouterEtat:(e,cb)=>ecoute('etat',()=>cb({...(C.etat[e]||{})})),
       async majEtat(e,o){C.etat[e]={...(C.etat[e]||{}),...o}},
       ecouterJour:(k,cb)=>ecoute('jours',()=>cb({...(C.jours[k]||{})})),
@@ -640,7 +683,8 @@ if(DEMO){
     deconnecter:()=>A.signOut(auth),
     ecouterMessages:cb=>F.onSnapshot(F.query(F.collection(fs,'messages'),F.orderBy('cree','desc'),F.limit(300)),s=>cb(docs(s,'cree').reverse()),err),
     envoyer:m=>F.addDoc(F.collection(fs,'messages'),{...m,cree:F.serverTimestamp()}),
-    coeur:(id,e,on)=>F.updateDoc(F.doc(fs,'messages',id),{coeurs:on?F.arrayUnion(e):F.arrayRemove(e)}),
+    reagir:(id,e,em)=>F.updateDoc(F.doc(fs,'messages',id),new F.FieldPath('reactions',e),em||F.deleteField(),'coeurs',F.arrayRemove(e)),
+    modifier:(id,o)=>F.updateDoc(F.doc(fs,'messages',id),o),
     ecouterEtat:(e,cb)=>F.onSnapshot(F.doc(fs,'etat',e),d=>cb(d.data()||{})),
     majEtat:(e,o)=>F.setDoc(F.doc(fs,'etat',e),o,{merge:true}),
     ecouterJour:(k,cb)=>F.onSnapshot(F.doc(fs,'jours',k),d=>cb(d.data()||{})),
@@ -777,7 +821,12 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
    ===================================================================== */
 const fil=$('#fil');
 function defilerBas(){requestAnimationFrame(()=>fil.scrollTop=fil.scrollHeight)}
+const lienAudio=u=>/res\.cloudinary\.com/.test(u)?u.replace(/\.(webm|weba|ogg|oga|m4a|mp4|wav)$/i,'.mp3'):u;
+const fmtDuree=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function htmlAudio(md){const barres=Array.from({length:28},(_,i)=>`<i style="height:${30+Math.abs(Math.sin(i*1.7+(md.duree||3)))*70}%"></i>`).join('');
+  return `<div class="audio" data-audio="${esc(lienAudio(md.url))}" data-duree="${md.duree||0}"><button class="play">▶</button><div class="onde">${barres}</div><span class="duree">${fmtDuree(md.duree)}</span></div>`}
 function htmlMedia(md,cls='media'){
+  if(md.type==='audio')return htmlAudio(md);
   return `<div class="${cls}${md.dessin?' dessin':''}" data-url="${esc(md.url)}" data-type="${md.type}">${md.type==='video'
     ?`<video src="${esc(md.url)}#t=0.1" playsinline muted preload="metadata"></video><span class="lect">▶</span>`
     :`<img src="${esc(md.url)}" loading="lazy" alt="">`}</div>`;
@@ -789,10 +838,12 @@ function afficherMessages(avant){
     const j=new Date(m.cree).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
     if(j!==jp){h+=`<div class="jour-sep">${j}</div>`;jp=j}
     if(m.plan){h+=`<div class="plan-msg">${esc(m.texte)}</div>`;return}
-    const c=m.de===MOI?'moi':'elle',n=(m.coeurs||[]).length;
-    let corps=m.media?htmlMedia(m.media):'';
-    if(m.texte)corps+=`<div class="bulle ${m.gros?'gros':''}">${esc(m.texte)}</div>`;
-    h+=`<div class="msg ${c}" data-id="${esc(m.id)}">${corps}${n?`<span class="reac">❤️${n>1?' 2':''}</span>`:''}<span class="heure">${hhmm(m.cree)}</span></div>`;
+    const c=m.de===MOI?'moi':'elle';
+    const reacs={...Object.fromEntries((m.coeurs||[]).map(e=>[e,'❤️'])),...(m.reactions||{})},ems=Object.values(reacs);
+    let corps='';
+    if(m.supprime)corps=`<div class="bulle supprime">🚫 Message supprimé</div>`;
+    else{corps=m.media?htmlMedia(m.media):'';if(m.texte)corps+=`<div class="bulle ${m.gros?'gros':''}">${esc(m.texte)}</div>`}
+    h+=`<div class="msg ${c}" data-id="${esc(m.id)}">${corps}${ems.length&&!m.supprime?`<span class="reac">${[...new Set(ems)].join('')}${ems.length>1?`<small style="font-size:.7rem;margin-left:2px">${ems.length}</small>`:''}</span>`:''}<span class="heure">${m.modifie&&!m.supprime?'modifié · ':''}${hhmm(m.cree)}</span></div>`;
   });
   fil.innerHTML=h;afficherVu();
   const nouveaux=messages.slice(avant).filter(m=>m.de!==MOI);
@@ -809,18 +860,117 @@ function afficherVu(){
   const el=fil.querySelector(`.msg[data-id="${CSS.escape(der.id)}"]`);
   if(el&&etatElle.vu&&etatElle.vu>=der.cree)el.insertAdjacentHTML('afterend','<div class="vu">Vu ♡</div>');
 }
-let dernierTap=0,tapMedia=null;
+let dernierTap=0,tapMedia=null,appuiLong=null,longFait=false,depart=null;
+const maReaction=m=>(m.reactions||{})[MOI]||((m.coeurs||[]).includes(MOI)?'❤️':null);
+fil.addEventListener('pointerdown',e=>{
+  const msg=e.target.closest('.msg');if(!msg||e.target.closest('.play'))return;
+  longFait=false;depart=[e.clientX,e.clientY];
+  appuiLong=setTimeout(()=>{longFait=true;vibrer();ouvrirActions(msg.dataset.id)},480);
+});
+fil.addEventListener('pointermove',e=>{if(appuiLong&&depart&&Math.hypot(e.clientX-depart[0],e.clientY-depart[1])>10){clearTimeout(appuiLong);appuiLong=null}});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>fil.addEventListener(ev,()=>{clearTimeout(appuiLong);appuiLong=null}));
+fil.addEventListener('contextmenu',e=>{const msg=e.target.closest('.msg');if(msg){e.preventDefault();if(!longFait){longFait=true;ouvrirActions(msg.dataset.id)}}});
 fil.addEventListener('click',e=>{
+  if(longFait){longFait=false;return}
+  const pl=e.target.closest('.play');if(pl){lireAudio(pl.closest('.audio'));return}
   const msg=e.target.closest('.msg');if(!msg)return;
+  const m=messages.find(x=>x.id===msg.dataset.id);if(!m||m.supprime)return;
   const med=e.target.closest('.media'),t=Date.now();
   if(t-dernierTap<320){
-    clearTimeout(tapMedia);dernierTap=0;
-    const m=messages.find(x=>x.id===msg.dataset.id);const on=!(m.coeurs||[]).includes(MOI);
-    DB.coeur(m.id,MOI,on);const r=msg.getBoundingClientRect();if(on)eclat(r.left+r.width/2,r.top+r.height/2,24,true);return;
+    clearTimeout(tapMedia);dernierTap=0;const on=maReaction(m)!=='❤️';
+    DB.reagir(m.id,MOI,on?'❤️':null);const r=msg.getBoundingClientRect();if(on)eclat(r.left+r.width/2,r.top+r.height/2,24,true);return;
   }
   dernierTap=t;
   if(med)tapMedia=setTimeout(()=>ouvrirMedia(med.dataset.url,med.dataset.type),330);
 });
+
+/* ---------- Feuille d'actions : réagir, copier, modifier, supprimer ---------- */
+let msgAction=null;
+function ouvrirActions(id){
+  const m=messages.find(x=>x.id===id);if(!m||m.plan||m.supprime)return;msgAction=m;
+  document.querySelectorAll('.msg.choisi').forEach(x=>x.classList.remove('choisi'));
+  fil.querySelector(`.msg[data-id="${CSS.escape(id)}"]`)?.classList.add('choisi');
+  const mien=m.de===MOI,r=maReaction(m);
+  $('#fmApercu').textContent=m.texte||(m.media?.type==='audio'?'🎙️ Message vocal':m.media?.type==='video'?'🎬 Vidéo':m.media?'📷 Photo':'');
+  $('#fmEmojis').innerHTML=['❤️','😂','😍','🥺','😮','😢','👍','🔥'].map(x=>`<button data-em="${x}" class="${r===x?'mien':''}">${x}</button>`).join('');
+  $('#fmActions').innerHTML=[
+    m.texte&&!m.gros?`<button data-a="copier">📋 Copier le texte</button>`:'',
+    m.media&&m.media.type!=='audio'?`<button data-a="ouvrir">🔍 Ouvrir</button>`:'',
+    mien&&m.texte&&!m.media&&!m.gros?`<button data-a="modifier">✏️ Modifier</button>`:'',
+    mien?`<button data-a="supprimer" class="danger">🗑️ Supprimer pour nous deux</button>`:'',
+    `<button data-a="fermer">Annuler</button>`].join('');
+  $('#fmEdition').classList.add('cache');$('#fmActions').classList.remove('cache');$('#fmEmojis').classList.remove('cache');
+  $('#feuilleMsg').classList.add('actif');
+}
+function fermerActions(){$('#feuilleMsg').classList.remove('actif');document.querySelectorAll('.msg.choisi').forEach(x=>x.classList.remove('choisi'));msgAction=null}
+$('#feuilleMsg').addEventListener('click',e=>{if(e.target.id==='feuilleMsg')fermerActions()});
+$('#fmEmojis').addEventListener('click',e=>{
+  const b=e.target.closest('[data-em]');if(!b||!msgAction)return;
+  const em=b.dataset.em,deja=maReaction(msgAction)===em;
+  DB.reagir(msgAction.id,MOI,deja?null:em);const r=b.getBoundingClientRect();if(!deja)eclat(r.left+r.width/2,r.top,20,em==='❤️');
+  setTimeout(fermerActions,250);
+});
+$('#fmActions').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b||!msgAction)return;const m=msgAction,a=b.dataset.a;
+  if(a==='fermer')fermerActions();
+  else if(a==='copier'){try{await navigator.clipboard.writeText(m.texte)}catch(_){const t=document.createElement('textarea');t.value=m.texte;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}toast('Texte copié 📋');fermerActions()}
+  else if(a==='ouvrir'){fermerActions();ouvrirMedia(m.media.url,m.media.type)}
+  else if(a==='modifier'){$('#fmActions').classList.add('cache');$('#fmEmojis').classList.add('cache');$('#fmEdition').classList.remove('cache');$('#fmTexte').value=m.texte;setTimeout(()=>$('#fmTexte').focus(),100)}
+  else if(a==='supprimer'){
+    if(b.dataset.ok){DB.modifier(m.id,{supprime:true,texte:'',media:null,gros:false});toast('Message supprimé');fermerActions()}
+    else{b.dataset.ok='1';b.textContent='⚠️ Touche encore pour confirmer'}
+  }
+});
+$('#fmAnnulerEd').onclick=fermerActions;
+$('#fmEnregistrer').onclick=()=>{const t=$('#fmTexte').value.trim();if(!t||!msgAction)return;if(t!==msgAction.texte)DB.modifier(msgAction.id,{texte:t,modifie:true});toast('Message modifié ✏️');fermerActions()};
+
+/* ---------- Lecture des vocaux ---------- */
+let audioEnCours=null,boiteEnCours=null;
+function lireAudio(box){
+  if(boiteEnCours===box&&audioEnCours){if(audioEnCours.paused)audioEnCours.play();else audioEnCours.pause();return}
+  if(audioEnCours){audioEnCours.pause();majBoite(boiteEnCours,0,true)}
+  const a=new Audio(box.dataset.audio);audioEnCours=a;boiteEnCours=box;
+  a.ontimeupdate=()=>majBoite(box,a.duration&&isFinite(a.duration)?a.currentTime/a.duration:a.currentTime/(+box.dataset.duree||1),a.paused,a.currentTime);
+  a.onplay=a.onpause=()=>{box.querySelector('.play').textContent=a.paused?'▶':'❚❚'};
+  a.onended=()=>{majBoite(box,0,true);audioEnCours=null;boiteEnCours=null};
+  a.play().catch(()=>toast("Impossible de lire ce vocal 😕"));
+}
+function majBoite(box,p,arret,t){if(!box)return;const b=box.querySelectorAll('.onde i');b.forEach((x,i)=>x.classList.toggle('lu',i/b.length<p));
+  if(arret)box.querySelector('.play').textContent='▶';box.querySelector('.duree').textContent=fmtDuree(t!=null&&!arret?t:+box.dataset.duree)}
+
+/* ---------- Enregistrement d'un vocal ---------- */
+let rec=null,recFlux=null,recMorceaux=[],recDebut=0,recMinuteur=null,recAnalyse=null,recAnnule=false;
+const recNiveau=$('#recNiveau');recNiveau.innerHTML=Array.from({length:24},()=>'<i></i>').join('');
+async function demarrerVocal(){
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast("Ton navigateur ne permet pas d'enregistrer 😕");return}
+  try{recFlux=await navigator.mediaDevices.getUserMedia({audio:true})}catch(_){toast("Autorise le micro pour enregistrer un vocal 🎙️");return}
+  const type=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  rec=new MediaRecorder(recFlux,type?{mimeType:type}:{});recMorceaux=[];recAnnule=false;
+  rec.ondataavailable=e=>e.data.size&&recMorceaux.push(e.data);
+  rec.onstop=finirVocal;rec.start();recDebut=Date.now();
+  document.querySelector('.saisie').classList.add('cache');$('#rapides').classList.add('cache');$('#enregistrement').classList.add('actif');
+  try{const ctx=new (window.AudioContext||window.webkitAudioContext)(),src=ctx.createMediaStreamSource(recFlux),an=ctx.createAnalyser();an.fftSize=64;src.connect(an);
+    const d=new Uint8Array(an.frequencyBinCount),barres=[...recNiveau.children];recAnalyse={ctx};
+    const boucle=()=>{if(!rec||rec.state!=='recording')return;an.getByteFrequencyData(d);barres.forEach((b,i)=>b.style.height=(8+d[i%d.length]/255*92)+'%');requestAnimationFrame(boucle)};boucle()}catch(_){}
+  recMinuteur=setInterval(()=>{const s=(Date.now()-recDebut)/1000;$('#recTemps').textContent=fmtDuree(s);if(s>=180)arreterVocal(false)},250);
+}
+function arreterVocal(annuler){if(!rec)return;recAnnule=annuler;clearInterval(recMinuteur);if(rec.state!=='inactive')rec.stop()}
+async function finirVocal(){
+  const duree=(Date.now()-recDebut)/1000,type=rec.mimeType||'audio/webm';
+  recFlux.getTracks().forEach(t=>t.stop());try{recAnalyse?.ctx.close()}catch(_){}
+  rec=null;$('#enregistrement').classList.remove('actif');document.querySelector('.saisie').classList.remove('cache');$('#rapides').classList.remove('cache');$('#recTemps').textContent='0:00';
+  if(recAnnule)return;
+  if(duree<1){toast('Vocal trop court 🙂');return}
+  const ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
+  const f=new File([new Blob(recMorceaux,{type})],'vocal.'+ext,{type});
+  const prog=p=>$('#progMsg').style.width=p+'%';
+  try{prog(3);const r=await DB.uploader(f,prog);setTimeout(()=>prog(0),400);
+    await DB.envoyer({de:MOI,media:{url:r.url,type:'audio',duree:Math.round(duree)}});
+    const b=$('#recEnvoyer').getBoundingClientRect();eclat(b.left+20,b.top,16);
+  }catch(err){prog(0);toast("Le vocal n'est pas parti 😢")}
+}
+$('#recAnnuler').onclick=()=>arreterVocal(true);
+$('#recEnvoyer').onclick=()=>arreterVocal(false);
 function ouvrirMedia(url,type,legende=''){
   $('#vContenu').innerHTML=type==='video'?`<video src="${esc(url)}" controls autoplay playsinline></video>`:`<img src="${esc(url)}" alt="">`;
   $('#vLegende').textContent=legende;$('#visionneuse').classList.add('actif');
@@ -828,12 +978,13 @@ function ouvrirMedia(url,type,legende=''){
 $('#vFermer').onclick=()=>{$('#visionneuse').classList.remove('actif');$('#vContenu').innerHTML=''};
 
 const texte=$('#texte');let dernierEcrit=0;
-texte.addEventListener('input',()=>{texte.style.height='auto';texte.style.height=Math.min(texte.scrollHeight,120)+'px';
+const majBoutonEnvoi=()=>{$('#envoyer').textContent=texte.value.trim()?'➤':'🎙️'};
+texte.addEventListener('input',()=>{majBoutonEnvoi();texte.style.height='auto';texte.style.height=Math.min(texte.scrollHeight,120)+'px';
   if(Date.now()-dernierEcrit>2500){dernierEcrit=Date.now();DB.majEtat(MOI,{ecrit:Date.now()})}});
 texte.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();envoyerTexte()}});
-$('#envoyer').onclick=envoyerTexte;
+$('#envoyer').onclick=()=>{if(texte.value.trim())envoyerTexte();else demarrerVocal()};
 async function envoyerTexte(){
-  const t=texte.value.trim();if(!t)return;texte.value='';texte.style.height='auto';
+  const t=texte.value.trim();if(!t)return;texte.value='';texte.style.height='auto';majBoutonEnvoi();
   const gros=/^(\p{Extended_Pictographic}|️|‍|\s){1,12}$/u.test(t)&&[...t].length<=8;
   const r=$('#envoyer').getBoundingClientRect();eclat(r.left+22,r.top,14);
   await DB.envoyer({de:MOI,texte:t,...(gros?{gros:true}:{})});DB.majEtat(MOI,{ecrit:0});
@@ -945,7 +1096,7 @@ function afficherAlbums(){
     const al=albumOuvert==='chat'?{titre:'Envoyés dans la discussion',date:null}:albumOuvert==='instants'?{titre:'⚡ Nos instants',date:null}:albums.find(a=>a.id===albumOuvert);
     if(!al){albumOuvert=null;return afficherAlbums()}
     const items=(albumOuvert==='chat'
-      ?messages.filter(m=>m.media).map(m=>({url:m.media.url,type:m.media.type,prise:m.cree,ajout:m.cree,par:m.de,dessin:m.media.dessin}))
+      ?messages.filter(m=>m.media&&m.media.type!=='audio').map(m=>({url:m.media.url,type:m.media.type,prise:m.cree,ajout:m.cree,par:m.de,dessin:m.media.dessin}))
       :medias.filter(m=>m.album===albumOuvert)).sort((a,b)=>(a.prise||a.ajout)-(b.prise||b.ajout));
     const groupes={};items.forEach(m=>{const k=cle(new Date(m.prise||m.ajout));(groupes[k]=groupes[k]||[]).push(m)});
     z.innerHTML=`<button class="retour" data-act="retour">← Tous les albums</button>
@@ -961,7 +1112,7 @@ function afficherAlbums(){
   }
   const couv=id=>{const m=medias.filter(x=>x.album===id&&x.type==='image').sort((a,b)=>a.ajout-b.ajout)[0];return m?`style="background-image:url('${esc(m.url)}')"`:''};
   const nb=id=>medias.filter(x=>x.album===id).length;
-  const chat=messages.filter(m=>m.media);
+  const chat=messages.filter(m=>m.media&&m.media.type!=='audio');
   z.innerHTML=`<div class="titre-jour"><small>Nos sorties, nos souvenirs</small><h2>Nos albums</h2></div>
     <div class="albums">
       <button class="album nouvel-album" data-act="nouveau"><span>＋</span>Nouvelle sortie</button>
