@@ -763,12 +763,14 @@ if(DEMO){
     async historique(){const s=await F.getDocs(F.query(F.collection(fs,'jours'),F.orderBy(F.documentId(),'desc'),F.limit(14)));return s.docs.map(d=>({k:d.id,v:d.data()}))},
     ecouterListes:cb=>F.onSnapshot(F.doc(fs,'listes','perso'),d=>cb(d.data()||{})),
     ajouterListe:(cat,it)=>F.setDoc(F.doc(fs,'listes','perso'),{[cat]:F.arrayUnion(it)},{merge:true}),
-    uploader(f,prog){return new Promise((ok,ko)=>{
-      const fd=new FormData();fd.append('file',f);fd.append('upload_preset',CONFIG.cloudinary.preset);
-      const x=new XMLHttpRequest();x.open('POST',`https://api.cloudinary.com/v1_1/${CONFIG.cloudinary.cloudName}/auto/upload`);
-      x.upload.onprogress=e=>e.lengthComputable&&prog(e.loaded/e.total*100);
-      x.onload=()=>{try{const r=JSON.parse(x.responseText);r.secure_url?ok({url:r.secure_url,type:r.resource_type==='video'?'video':'image'}):ko(r.error&&r.error.message)}catch(e){ko(e)}};
-      x.onerror=()=>ko('réseau');x.send(fd)})},
+    async uploader(f,prog){
+      const idToken=await (auth.currentUser?auth.currentUser.getIdToken():null);if(!idToken)throw new Error('non connecté');
+      return new Promise((ok,ko)=>{
+        const x=new XMLHttpRequest();x.open('POST',CONFIG.notifications.relais.replace(/\/$/,'')+'/envoi');
+        x.setRequestHeader('Content-Type',f.type||'application/octet-stream');x.setRequestHeader('X-Id-Token',idToken);x.setRequestHeader('X-Nom',encodeURIComponent(f.name||'fichier'));
+        x.upload.onprogress=e=>e.lengthComputable&&prog(e.loaded/e.total*100);
+        x.onload=()=>{try{const r=JSON.parse(x.responseText);r.url?ok({url:r.url,type:r.type}):ko(r.erreur||('erreur '+x.status))}catch(e){ko('erreur '+x.status)}};
+        x.onerror=()=>ko('réseau');x.send(f)})},
     ecouterAlbums:cb=>F.onSnapshot(F.query(F.collection(fs,'albums'),F.orderBy('date','desc')),s=>cb(docs(s,'cree')),err),
     async creerAlbum(a){const r=await F.addDoc(F.collection(fs,'albums'),{...a,cree:F.serverTimestamp()});return r.id},
     ecouterMedias:cb=>F.onSnapshot(F.query(F.collection(fs,'medias'),F.orderBy('ajout','desc'),F.limit(1000)),s=>cb(docs(s)),err),
