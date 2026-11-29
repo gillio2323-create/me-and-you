@@ -65,6 +65,12 @@ const CONFIG = {
       { question: "En quelle année avons-nous commencé à sortir ensemble ?", reponses: ["h:06381a32361dc6f1f0151c120a421c3aa5b8a21f64356079d5b485503250f829"] },
     ],
   },
+
+  // 7) Alertes même appli fermée (voir le guide)
+  notifications: {
+    vapidKey: "BHHaCMBrst-L_BKOHcRTKFbAFV4YJ7nR7iRV7p3K5qP0yQfDUP03kWkl6R_u_aBmkk-UWjEsgYzM9-_udgz5hSI",   // Firebase → Paramètres du projet → Cloud Messaging → Certificats Web Push
+    relais: "https://nous-deux.gillio2323.workers.dev",     // adresse de ton Worker Cloudflare, ex. https://nous-deux.xxx.workers.dev
+  },
 };
 </script>
 
@@ -374,6 +380,31 @@ nav button.actif::before{content:"";position:absolute;top:0;left:25%;right:25%;h
 .profil-menu .avatar{width:46px;height:46px}
 .profil-menu small{color:var(--doux);font-size:.75rem;display:block}
 
+/* ---------- Appels ---------- */
+.btn-tete{width:38px;height:38px;border-radius:50%;background:var(--verre);border:1px solid var(--trait);display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex:none}
+header{gap:.5rem}
+#btnInstant{width:38px;height:38px;font-size:1.1rem}
+#appel{position:fixed;inset:0;z-index:58;display:none;flex-direction:column;align-items:center;justify-content:space-between;color:#fff;
+  background:radial-gradient(700px 500px at 50% 20%,rgba(169,155,255,.35),transparent 60%),radial-gradient(600px 500px at 50% 100%,rgba(255,143,171,.3),transparent 60%),#07081a;
+  padding:calc(var(--haut) + 2.5rem) 1rem calc(var(--bas) + 2rem)}
+#appel.actif{display:flex;animation:fondu .3s}
+#vDistante{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:none}
+#vLocale{position:absolute;top:calc(var(--haut) + 1rem);right:1rem;width:28vw;max-width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:16px;border:2px solid rgba(255,255,255,.6);transform:scaleX(-1);display:none;z-index:2;background:#111}
+#appel.video.connecte #vDistante,#appel.video #vLocale{display:block}
+#appel.video.connecte .identite{opacity:0;pointer-events:none}
+.identite{position:relative;z-index:2;text-align:center;transition:opacity .4s}
+.identite .grand-avatar{width:130px;height:130px;border-radius:50%;margin:0 auto 1rem;background:var(--arc) center/cover;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:3.4rem;color:#1a1640;box-shadow:0 0 0 0 rgba(255,143,171,.6)}
+#appel.sonne .grand-avatar{animation:pingAppel 1.6s infinite}
+@keyframes pingAppel{0%{box-shadow:0 0 0 0 rgba(255,143,171,.6)}80%{box-shadow:0 0 0 34px rgba(255,143,171,0)}100%{box-shadow:0 0 0 0 rgba(255,143,171,0)}}
+.identite b{font-family:var(--serif);font-weight:500;font-size:2rem;display:block}
+.identite small{color:#c9c9e6;font-size:.95rem;letter-spacing:.04em}
+.commandes{position:relative;z-index:2;display:flex;gap:1.1rem;justify-content:center;flex-wrap:wrap}
+.commandes button{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:1.5rem;display:flex;align-items:center;justify-content:center;color:#fff}
+.commandes button.off{background:#fff;color:#111}
+.commandes .rouge{background:#ff3b5c!important}
+.commandes .vert{background:#22c55e!important;animation:pulse 1.4s ease-in-out infinite}
+.commandes small{display:block}
+
 /* ---------- Divers ---------- */
 #visionneuse{position:fixed;inset:0;z-index:50;background:rgba(5,6,18,.96);display:none;flex-direction:column;align-items:center;justify-content:center}
 #visionneuse.actif{display:flex}
@@ -410,7 +441,9 @@ nav button.actif::before{content:"";position:absolute;top:0;left:25%;right:25%;h
   <header>
     <div class="avatar" id="avatar">D</div>
     <div class="entete"><b id="nomAutre">Diovana</b><small id="statutAutre">…</small></div>
-    <div class="compteur">ensemble depuis<b id="jours">0</b>jours ♡</div>
+    <div class="compteur cache">ensemble depuis<b id="jours">0</b>jours ♡</div>
+    <button class="btn-tete" id="btnAppel" aria-label="Appel vocal">📞</button>
+    <button class="btn-tete" id="btnVisio" aria-label="Appel vidéo">🎥</button>
     <button id="btnInstant" aria-label="Envoyer un instant">📸</button>
     <button id="menuBtn" aria-label="Menu">⋮</button>
   </header>
@@ -541,6 +574,14 @@ nav button.actif::before{content:"";position:absolute;top:0;left:25%;right:25%;h
     <div class="actions-carte" style="justify-content:flex-end"><button class="petit-btn" id="fmAnnulerEd">Annuler</button><button class="petit-btn plein" id="fmEnregistrer">Enregistrer</button></div></div>
 </div></div>
 
+<!-- APPEL -->
+<section id="appel">
+  <video id="vDistante" autoplay playsinline></video>
+  <video id="vLocale" autoplay playsinline muted></video>
+  <div class="identite"><div class="grand-avatar" id="apAvatar">D</div><b id="apNom">Diovana</b><small id="apEtat">Appel…</small></div>
+  <div class="commandes" id="apCommandes"></div>
+</section>
+
 <div id="menu">
   <div class="profil-menu"><div class="avatar" id="monAvatar">?</div><div><b id="monNom"></b><small>Ton profil</small></div></div>
   <button id="mPhoto">🖼️ Changer ma photo de profil</button>
@@ -638,7 +679,7 @@ if(DEMO){
     const dans=j=>{const d=new Date(now+j*864e5);return String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
     CONFIG.anniversaires={[ME]:dans(120),[ELLE]:dans(46)};
     { const v=Object.values(CONFIG.verrou); CONFIG.verrou={[ME]:v[1]||v[0],[ELLE]:v[0]}; }
-    const C={messages:[],etat:{},jours:{},listes:{},albums:[],medias:[],secrets:[],av:{},quot:{},instant:{}};
+    const C={messages:[],etat:{},jours:{},listes:{},albums:[],medias:[],secrets:[],av:{},quot:{},instant:{},appel:{}};
     const fusion=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k]))a[k]=fusion({...(a[k]||{})},b[k]);else a[k]=b[k]}return a};
     const L={};const emettre=k=>(L[k]||[]).forEach(f=>f());const ecoute=(k,f)=>{(L[k]=L[k]||[]).push(f);setTimeout(f,0);return()=>L[k]=L[k].filter(x=>x!==f)};
     C.messages=[
@@ -687,7 +728,12 @@ if(DEMO){
       ecouterInstant:cb=>ecoute('instant',()=>cb({...C.instant})),
       async envoyerInstant(i){C.instant=i;emettre('instant');C.medias.push({id:'i'+Date.now(),album:'instants',url:i.url,type:i.type,prise:i.quand,ajout:i.quand,par:i.de});emettre('medias')},
       demoInstant(){C.instant={de:ELLE,url:'icon-512.png',type:'image',quand:Date.now()};emettre('instant')},
-      ecouterAV:cb=>ecoute('av',()=>cb({...C.av})),
+      ecouterAppel:cb=>ecoute('appel',()=>cb({...C.appel})),
+    async majAppel(o,remplacer){C.appel=remplacer?o:{...C.appel,...o};emettre('appel');
+      if(remplacer&&o.statut==='sonne'&&o.de===ME)setTimeout(()=>{if(C.appel.id===o.id&&C.appel.statut==='sonne'){C.appel={...C.appel,statut:'accepte',demo:true};emettre('appel')}},2500)},
+    ecouterIce:(id,cb)=>()=>{},
+    async ajouterIce(){},
+    ecouterAV:cb=>ecoute('av',()=>cb({...C.av})),
       async majAV(v){C.av=v;emettre('av');
         if(v.tour===ELLE&&v.statut==='repondu')setTimeout(()=>{const type=Math.random()<.5?'verite':'action';
           C.av={...C.av,joueur:ELLE,type,question:hasard(type==='verite'?VERITES:ACTIONS),statut:'attente'};emettre('av');
@@ -736,6 +782,15 @@ if(DEMO){
     async envoyerInstant(i){await F.setDoc(F.doc(fs,'instant','dernier'),i);await F.addDoc(F.collection(fs,'medias'),{album:'instants',url:i.url,type:i.type,prise:i.quand,ajout:i.quand,par:i.de})},
     ecouterAV:cb=>F.onSnapshot(F.doc(fs,'jeux','av'),d=>cb(d.data()||{})),
     majAV:v=>F.setDoc(F.doc(fs,'jeux','av'),v),
+    ecouterAppel:cb=>F.onSnapshot(F.doc(fs,'appel','actuel'),d=>cb(d.data()||{})),
+    majAppel:(o,remplacer)=>remplacer?F.setDoc(F.doc(fs,'appel','actuel'),o):F.updateDoc(F.doc(fs,'appel','actuel'),o),
+    ecouterIce:(id,cb)=>F.onSnapshot(F.query(F.collection(fs,'appel','actuel','ice'),F.where('id','==',id)),s=>s.docChanges().forEach(ch=>{if(ch.type==='added')cb(ch.doc.data())})),
+    ajouterIce:x=>F.addDoc(F.collection(fs,'appel','actuel','ice'),x),
+    async jetonPush(reg){const M=await import(B+'firebase-messaging.js');if(!(await M.isSupported()))throw new Error('non pris en charge');
+      return M.getToken(M.getMessaging(app),{vapidKey:CONFIG.notifications.vapidKey,serviceWorkerRegistration:reg})},
+    idToken:()=>auth.currentUser?auth.currentUser.getIdToken():Promise.resolve(null),
+    ajouterJeton:(e,t)=>F.setDoc(F.doc(fs,'etat',e),{jetons:F.arrayUnion(t)},{merge:true}),
+    retirerJetons:(e,l)=>F.setDoc(F.doc(fs,'etat',e),{jetons:F.arrayRemove(...l)},{merge:true}),
   };
 }
 
@@ -808,6 +863,8 @@ function demarrer(){
   ouvrirJour(0);anniversaire();setInterval(anniversaire,30000);
   initDessin();initSecrets();
   DB.ecouterInstant(recevoirInstant);
+  DB.ecouterAppel(surAppel);
+  if(PUSH_OK&&'Notification' in window&&Notification.permission==='granted')setTimeout(()=>enregistrerJeton(true),3000);
   ouvrirQuotidien();
 }
 function majAvatar(sel,photo,n){const a=$(sel);if(!a)return;a.textContent=(n||'?')[0];
@@ -835,14 +892,15 @@ function majStatut(){
 let annivFete=false;
 function anniversaire(){
   const a=trouve(CONFIG.anniversaires,ELLE),box=$('#anniv');
-  if(!a||!/^\d\d-\d\d$/.test(a)){box.classList.add('cache');return}
+  const jt=$('#jours').textContent,ens=`♡ <b>${jt}</b> jours ensemble`;
+  if(!a||!/^\d\d-\d\d$/.test(a)){box.className='';box.innerHTML=ens;return}
   const [M,D]=a.split('-').map(Number),n=new Date();
   let p=new Date(n.getFullYear(),M-1,D);
   const auj=p.getMonth()===n.getMonth()&&p.getDate()===n.getDate();
   if(auj){box.className='jour';box.innerHTML=`🎉 C'est l'anniversaire de <b>${esc(nom(ELLE))}</b> aujourd'hui ! 🎂`;if(!annivFete){annivFete=true;setTimeout(feuDArtifice,800)}return}
   if(p<n)p=new Date(n.getFullYear()+1,M-1,D);
   const ms=p-n,j=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),mi=Math.floor(ms%36e5/6e4);
-  box.className='';box.innerHTML=`🎂 Anniversaire de <b>${esc(nom(ELLE))}</b> dans <b>${j} j ${h} h ${mi} min</b>`;
+  box.className='';box.innerHTML=`${ens} · 🎂 ${esc(nom(ELLE))} dans <b>${j} j ${h} h</b>`;
 }
 
 /* ---------- Onglets ---------- */
@@ -1389,15 +1447,189 @@ $('#iCoeur').onclick=()=>{DB.envoyer({de:MOI,plan:true,texte:`❤️ ${nom(MOI)}
 $('#iRepondre').onclick=()=>{$('#iFermer').click();$('#fInstant').click()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{navigator.clearAppBadge&&navigator.clearAppBadge()}catch(_){}});
 
-/* ---------- Alertes (quand l'appli est ouverte en arrière-plan) ---------- */
+/* ---------- Alertes (même quand l'appli est fermée) ---------- */
+const PUSH_OK=!DEMO&&CONFIG.notifications&&CONFIG.notifications.vapidKey!=='A_REMPLIR'&&CONFIG.notifications.relais!=='A_REMPLIR';
 async function notifier(titre,corps){
   try{if(!('Notification' in window)||Notification.permission!=='granted')return;
     const reg=await navigator.serviceWorker?.getRegistration();if(reg)reg.showNotification(titre,{body:corps,icon:'icon-192.png',badge:'icon-192.png',tag:'nous-deux'});else new Notification(titre,{body:corps,icon:'icon-192.png'})}catch(_){}
 }
+async function enregistrerJeton(silencieux){
+  try{
+    const reg=await navigator.serviceWorker.ready;const t=await DB.jetonPush(reg);
+    if(t){await DB.ajouterJeton(MOI,t);try{localStorage.setItem('nd-jeton',t)}catch(_){}}
+    if(!silencieux)toast('Alertes activées 🔔 Tu seras prévenu(e) même appli fermée');
+  }catch(err){if(!silencieux)toast("Impossible d'activer les alertes : "+(err?.code||err?.message||err))}
+}
 $('#mAlertes').onclick=async()=>{
-  if(!('Notification' in window)){toast("Ce téléphone ne gère pas les alertes ici 😕");return}
-  const r=await Notification.requestPermission();toast(r==='granted'?'Alertes activées 🔔':'Alertes refusées');
+  $('#menu').classList.remove('actif');
+  if(DEMO){toast('En mode démo, les alertes ne sont pas actives');return}
+  if(!PUSH_OK){toast('Les alertes ne sont pas encore configurées');return}
+  const ios=/iphone|ipad/i.test(navigator.userAgent),installee=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(!('Notification' in window)||!('PushManager' in window)||!('serviceWorker' in navigator)){
+    toast(ios&&!installee?"Sur iPhone : installe d'abord l'appli sur l'écran d'accueil, puis ouvre-la depuis l'icône 💞":"Ce navigateur ne gère pas les alertes 😕");return}
+  const r=await Notification.requestPermission();
+  if(r!=='granted'){toast('Alertes refusées. Autorise-les dans les réglages du téléphone.');return}
+  enregistrerJeton(false);
 };
+async function pousser(titre,corps,tag){
+  if(!PUSH_OK||!ELLE)return;
+  const jetons=etatElle.jetons||[];if(!jetons.length)return;
+  const presente=etatElle.enLigne&&Date.now()-etatElle.enLigne<35000;
+  if(presente&&tag!=='instant')return;
+  try{
+    const idToken=await DB.idToken();if(!idToken)return;
+    const r=await fetch(CONFIG.notifications.relais,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,jetons,titre,corps,tag})});
+    const d=await r.json();const morts=(d.resultats||[]).filter(x=>x.invalide).map(x=>x.jeton);
+    if(morts.length)DB.retirerJetons(ELLE,morts).catch(()=>{});
+  }catch(_){}
+}
+{ // Chaque envoi prévient l'autre
+  const env=DB.envoyer,inst=DB.envoyerInstant,sec=DB.envoyerSecret;
+  DB.envoyer=async m=>{const r=await env(m);if(m.de===MOI){const n=nom(MOI);
+    const c=m.texte?m.texte:m.media?.type==='audio'?'🎙️ Message vocal':m.media?.type==='video'?'🎬 Vidéo':m.media?.dessin?'🎨 Un dessin':m.media?'📷 Photo':'';
+    pousser(m.plan?'Nous deux 💞':n+' 💬',m.plan?c:c,m.plan?'plan':'msg')}return r};
+  DB.envoyerInstant=async i=>{const r=await inst(i);pousser('⚡ Instant de '+nom(MOI),'Ouvre vite pour le voir 📸','instant');return r};
+  DB.envoyerSecret=async x=>{const r=await sec(x);pousser('💌 Un secret de '+nom(MOI),'Une enveloppe scellée t\'attend…','secret');return r};
+}
+
+/* =====================================================================
+   Appels vocaux et vidéo (WebRTC, signalisation par Firestore)
+   ===================================================================== */
+let ap=null; // {id, type, role, pc, local, distant, debut, minuteur, file, stopIce}
+const apEcran=$('#appel');
+async function serveursIce(){
+  const base=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}];
+  try{
+    if(DEMO||!CONFIG.notifications||!/^https:/.test(CONFIG.notifications.relais||''))return base;
+    const r=await fetch(CONFIG.notifications.relais,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'turn',idToken:await DB.idToken()})});
+    const d=await r.json();return d.iceServers&&d.iceServers.length?[...base,...d.iceServers]:base;
+  }catch(_){return base}
+}
+/* Sonneries jouées par le navigateur */
+let sonnerie=null;
+function sonner(type){
+  arreterSon();
+  try{const ctx=new (window.AudioContext||window.webkitAudioContext)(),g=ctx.createGain();g.gain.value=.15;g.connect(ctx.destination);
+    const jouer=()=>{const t=ctx.currentTime;(type==='entrant'?[659,784,988,784]:[440,440]).forEach((f,i)=>{const o=ctx.createOscillator(),e=ctx.createGain();o.type='sine';o.frequency.value=f;
+      e.gain.setValueAtTime(0,t+i*.22);e.gain.linearRampToValueAtTime(1,t+i*.22+.02);e.gain.exponentialRampToValueAtTime(.001,t+i*.22+(type==='entrant'?.35:.9));o.connect(e);e.connect(g);o.start(t+i*.22);o.stop(t+i*.22+1)});
+      if(type==='entrant')vibrer()};
+    jouer();sonnerie={ctx,int:setInterval(jouer,type==='entrant'?1800:3000)}}catch(_){}
+}
+function arreterSon(){if(sonnerie){clearInterval(sonnerie.int);try{sonnerie.ctx.close()}catch(_){}sonnerie=null}}
+function ecranAppel(etat,type,boutons){
+  apEcran.classList.add('actif');apEcran.classList.toggle('video',type==='video');
+  apEcran.classList.toggle('sonne',etat==='sonne'||etat==='appelle');
+  $('#apNom').textContent=nom(ELLE);
+  const av=$('#apAvatar');if(etatElle.photo){av.style.backgroundImage=`url("${etatElle.photo}")`;av.textContent=''}else{av.style.backgroundImage='';av.textContent=nom(ELLE)[0]}
+  $('#apCommandes').innerHTML=boutons;
+}
+function majTexteEtat(t){$('#apEtat').textContent=t}
+const typeTxt=t=>t==='video'?'Appel vidéo':'Appel vocal';
+async function obtenirMedia(type){
+  return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:type==='video'?{facingMode:'user',width:{ideal:720},height:{ideal:1280}}:false});
+}
+async function preparerPC(id,type){
+  const pc=new RTCPeerConnection({iceServers:await serveursIce()});
+  ap.pc=pc;ap.file=[];
+  ap.local.getTracks().forEach(t=>pc.addTrack(t,ap.local));
+  pc.onicecandidate=e=>{if(e.candidate)DB.ajouterIce({id,de:MOI,c:e.candidate.toJSON()}).catch(()=>{})};
+  pc.ontrack=e=>{const v=$('#vDistante');if(v.srcObject!==e.streams[0]){v.srcObject=e.streams[0];v.muted=false;v.play().catch(()=>{})}};
+  pc.onconnectionstatechange=()=>{
+    if(pc.connectionState==='connected')connecte();
+    if(pc.connectionState==='failed'){majTexteEtat('Connexion impossible 😕');setTimeout(()=>raccrocher(true),2500)}
+  };
+  ap.stopIce=DB.ecouterIce(id,async x=>{if(x.de===MOI)return;if(pc.remoteDescription)pc.addIceCandidate(x.c).catch(()=>{});else ap.file.push(x.c)});
+  return pc;
+}
+function viderFile(){if(!ap)return;ap.file.forEach(c=>ap.pc.addIceCandidate(c).catch(()=>{}));ap.file=[]}
+function boutonsEnCours(type){
+  return `<button id="apMicro" aria-label="Micro">🎤</button>${type==='video'?'<button id="apCamera" aria-label="Caméra">📷</button><button id="apRetourner" aria-label="Changer de caméra">🔄</button>':''}<button class="rouge" id="apRaccrocher" aria-label="Raccrocher">📵</button>`;
+}
+function brancherBoutons(){
+  const m=$('#apMicro'),c=$('#apCamera'),r=$('#apRetourner'),h=$('#apRaccrocher');
+  if(m)m.onclick=()=>{const t=ap.local.getAudioTracks()[0];t.enabled=!t.enabled;m.classList.toggle('off',!t.enabled);m.textContent=t.enabled?'🎤':'🔇'};
+  if(c)c.onclick=()=>{const t=ap.local.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;c.classList.toggle('off',!t.enabled)};
+  if(r)r.onclick=retournerCamera;
+  if(h)h.onclick=()=>raccrocher(true);
+}
+async function retournerCamera(){
+  try{const anc=ap.local.getVideoTracks()[0],mode=(anc.getSettings().facingMode==='environment')?'user':'environment';
+    const n=(await navigator.mediaDevices.getUserMedia({video:{facingMode:mode}})).getVideoTracks()[0];
+    const snd=ap.pc.getSenders().find(x=>x.track&&x.track.kind==='video');await snd.replaceTrack(n);
+    ap.local.removeTrack(anc);anc.stop();ap.local.addTrack(n);$('#vLocale').srcObject=ap.local;$('#vLocale').style.transform=mode==='user'?'scaleX(-1)':'none';
+  }catch(_){toast("Impossible de changer de caméra")}
+}
+function connecte(){
+  if(!ap||ap.debut)return;arreterSon();ap.debut=Date.now();apEcran.classList.add('connecte');apEcran.classList.remove('sonne');
+  ap.minuteur=setInterval(()=>majTexteEtat(fmtDuree((Date.now()-ap.debut)/1000)),1000);majTexteEtat('0:00');
+}
+async function appeler(type){
+  if(ap){toast('Un appel est déjà en cours');return}
+  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){toast("Ce navigateur ne permet pas les appels 😕");return}
+  const id='a'+Date.now()+Math.random().toString(36).slice(2,6);
+  ap={id,type,role:'appelant'};
+  ecranAppel('appelle',type,`<button class="rouge" id="apRaccrocher">📵</button>`);majTexteEtat(typeTxt(type)+' · connexion…');brancherBoutons();
+  try{ap.local=await obtenirMedia(type)}catch(_){toast(type==='video'?'Autorise la caméra et le micro 🎥':'Autorise le micro 🎙️');fermerAppel();return}
+  $('#vLocale').srcObject=ap.local;
+  const pc=await preparerPC(id,type);
+  const offre=await pc.createOffer();await pc.setLocalDescription(offre);
+  await DB.majAppel({id,de:MOI,a:ELLE,type,statut:'sonne',offre:{type:offre.type,sdp:offre.sdp},cree:Date.now()},true);
+  majTexteEtat(typeTxt(type)+' · ça sonne…');sonner('sortant');
+  pousser('📞 '+nom(MOI)+' t\'appelle',typeTxt(type)+' — touche pour répondre','appel');
+  $('#apCommandes').innerHTML=boutonsEnCours(type);brancherBoutons();
+  ap.delai=setTimeout(()=>{if(ap&&ap.id===id&&!ap.debut){DB.majAppel({statut:'manque',maj:Date.now()}).catch(()=>{});
+    DB.envoyer({de:MOI,plan:true,texte:`📞 ${typeTxt(type)} manqué`});majTexteEtat('Pas de réponse');setTimeout(()=>fermerAppel(),1500)}},45000);
+}
+$('#btnAppel').onclick=()=>appeler('audio');
+$('#btnVisio').onclick=()=>appeler('video');
+
+let appelsVus=new Set();
+async function surAppel(a){
+  if(!a||!a.id)return;
+  // côté appelant : réponse reçue
+  if(ap&&ap.id===a.id&&ap.role==='appelant'){
+    if(a.statut==='accepte'){
+      if(a.demo){const v=$('#vDistante');v.srcObject=ap.local;v.muted=true;v.play().catch(()=>{});connecte();return}
+      if(a.reponse&&!ap.pc.currentRemoteDescription){await ap.pc.setRemoteDescription(a.reponse);viderFile();majTexteEtat('Connexion…');arreterSon()}
+    }
+    if(a.statut==='refuse'){arreterSon();majTexteEtat(nom(ELLE)+' ne peut pas répondre');setTimeout(()=>fermerAppel(),1800)}
+    if(a.statut==='fini')fermerAppel();
+    return;
+  }
+  // côté appelé
+  if(ap&&ap.id===a.id&&ap.role==='appele'){if(a.statut==='fini'||a.statut==='manque')fermerAppel();return}
+  if(a.statut==='sonne'&&a.a===MOI&&Date.now()-a.cree<50000&&!appelsVus.has(a.id)&&!ap){
+    appelsVus.add(a.id);ap={id:a.id,type:a.type,role:'appele',offre:a.offre};
+    ecranAppel('sonne',a.type,`<button class="rouge" id="apRefuser" aria-label="Refuser">📵</button><button class="vert" id="apAccepter" aria-label="Décrocher">${a.type==='video'?'🎥':'📞'}</button>`);
+    majTexteEtat(typeTxt(a.type)+' entrant…');sonner('entrant');
+    $('#apRefuser').onclick=()=>{DB.majAppel({statut:'refuse',maj:Date.now()}).catch(()=>{});fermerAppel()};
+    $('#apAccepter').onclick=()=>accepter(a);
+  }
+}
+async function accepter(a){
+  arreterSon();majTexteEtat('Connexion…');
+  try{ap.local=await obtenirMedia(a.type)}catch(_){toast('Autorise le micro'+(a.type==='video'?' et la caméra':''));DB.majAppel({statut:'refuse'}).catch(()=>{});fermerAppel();return}
+  $('#vLocale').srcObject=ap.local;
+  const pc=await preparerPC(a.id,a.type);
+  await pc.setRemoteDescription(a.offre);viderFile();
+  const rep=await pc.createAnswer();await pc.setLocalDescription(rep);
+  await DB.majAppel({statut:'accepte',reponse:{type:rep.type,sdp:rep.sdp},maj:Date.now()});
+  $('#apCommandes').innerHTML=boutonsEnCours(a.type);brancherBoutons();
+}
+function raccrocher(prevenir){
+  if(!ap)return;
+  if(prevenir){DB.majAppel({statut:'fini',maj:Date.now()}).catch(()=>{});
+    if(ap.debut)DB.envoyer({de:MOI,plan:true,texte:`📞 ${typeTxt(ap.type)} · ${fmtDuree((Date.now()-ap.debut)/1000)}`});}
+  fermerAppel();
+}
+function fermerAppel(){
+  arreterSon();
+  if(ap){clearTimeout(ap.delai);clearInterval(ap.minuteur);try{ap.stopIce&&ap.stopIce()}catch(_){}
+    try{ap.pc&&ap.pc.close()}catch(_){}ap.local&&ap.local.getTracks().forEach(t=>t.stop())}
+  ap=null;$('#vDistante').srcObject=null;$('#vLocale').srcObject=null;
+  apEcran.classList.remove('actif','connecte','sonne','video');
+}
+addEventListener('pagehide',()=>{if(ap&&ap.debut)DB.majAppel({statut:'fini',maj:Date.now()}).catch(()=>{})});
 
 /* =====================================================================
    Thèmes
