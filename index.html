@@ -353,6 +353,27 @@ nav button.actif::before{content:"";position:absolute;top:0;left:25%;right:25%;h
 #enregistrement .niveau{flex:2;height:24px;display:flex;align-items:center;gap:2px}
 #enregistrement .niveau i{flex:1;background:var(--arc);border-radius:2px;min-height:3px}
 
+/* ---------- Répondre en glissant, photo de profil ---------- */
+.msg{touch-action:pan-y}
+.msg.glisse{transition:none}
+.msg.revient{transition:transform .25s ease}
+.ic-rep{position:absolute;left:-34px;top:50%;transform:translateY(-50%) scale(.5);opacity:0;font-size:1.2rem;transition:opacity .15s,transform .15s;pointer-events:none}
+.msg.elle .ic-rep{left:-30px}
+.citation{display:flex;flex-direction:column;gap:.05rem;max-width:100%;padding:.4rem .7rem;margin-bottom:.2rem;border-radius:12px;border-left:3px solid var(--lav);background:var(--verre);font-size:.8rem;cursor:pointer;min-width:120px}
+.citation b{font-weight:500;color:var(--lav);font-size:.74rem}
+.citation span{color:var(--doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.msg.flash .bulle,.msg.flash .media,.msg.flash .audio{animation:flashMsg 1.2s}
+@keyframes flashMsg{30%{box-shadow:0 0 0 4px var(--lav)}}
+#reponseBarre{display:flex;align-items:center;gap:.6rem;margin:0 .7rem;padding:.5rem .8rem;border-radius:14px;background:var(--verre);border-left:3px solid var(--lav);animation:fondu .25s}
+#reponseBarre.cache{display:none}
+#reponseBarre .cit{flex:1;min-width:0;display:flex;flex-direction:column;font-size:.82rem}
+#reponseBarre b{color:var(--lav);font-weight:500;font-size:.76rem}
+#reponseBarre span{color:var(--doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avatar.photo{background-size:cover!important;background-position:center!important;color:transparent!important;cursor:pointer}
+.profil-menu{display:flex;align-items:center;gap:.7rem;padding:.6rem .8rem .7rem;border-bottom:1px solid var(--trait);margin-bottom:.3rem}
+.profil-menu .avatar{width:46px;height:46px}
+.profil-menu small{color:var(--doux);font-size:.75rem;display:block}
+
 /* ---------- Divers ---------- */
 #visionneuse{position:fixed;inset:0;z-index:50;background:rgba(5,6,18,.96);display:none;flex-direction:column;align-items:center;justify-content:center}
 #visionneuse.actif{display:flex}
@@ -402,6 +423,7 @@ nav button.actif::before{content:"";position:absolute;top:0;left:25%;right:25%;h
       <div id="ecrit"></div>
       <div class="progression" id="progMsg"></div>
       <div class="rapides" id="rapides"></div>
+      <div id="reponseBarre" class="cache"><div class="cit"><b id="rbNom"></b><span id="rbTexte"></span></div><button id="rbFermer" aria-label="Annuler la réponse">✕</button></div>
       <div class="saisie">
         <button class="rond" id="joindre" aria-label="Photo ou vidéo">📎</button>
         <input type="file" id="fichier" accept="image/*,video/*" class="cache">
@@ -520,11 +542,14 @@ nav button.actif::before{content:"";position:absolute;top:0;left:25%;right:25%;h
 </div></div>
 
 <div id="menu">
+  <div class="profil-menu"><div class="avatar" id="monAvatar">?</div><div><b id="monNom"></b><small>Ton profil</small></div></div>
+  <button id="mPhoto">🖼️ Changer ma photo de profil</button>
   <button id="mTheme">🎨 Changer le thème</button>
   <button id="mAlertes">🔔 Activer les alertes</button>
   <button id="mInstaller">📲 Installer sur l'écran d'accueil</button>
   <button id="mDeco">🚪 Se déconnecter</button>
 </div>
+<input type="file" id="fPhoto" accept="image/*" class="cache">
 <div id="visionneuse"><button class="fermer" id="vFermer">×</button><div id="vContenu"></div><div id="vLegende"></div></div>
 
 <script type="module">
@@ -638,7 +663,7 @@ if(DEMO){
       async reagir(id,e,em){const m=C.messages.find(x=>x.id===id);m.reactions={...(m.reactions||{})};if(em)m.reactions[e]=em;else delete m.reactions[e];m.coeurs=[];emettre('messages')},
       async modifier(id,o){const m=C.messages.find(x=>x.id===id);Object.assign(m,o);emettre('messages')},
       ecouterEtat:(e,cb)=>ecoute('etat',()=>cb({...(C.etat[e]||{})})),
-      async majEtat(e,o){C.etat[e]={...(C.etat[e]||{}),...o}},
+      async majEtat(e,o){C.etat[e]={...(C.etat[e]||{}),...o};if(o.photo)emettre('etat')},
       ecouterJour:(k,cb)=>ecoute('jours',()=>cb({...(C.jours[k]||{})})),
       async majJour(k,cat,val){C.jours[k]={...(C.jours[k]||{}),[cat]:val};emettre('jours');
         if(val.par===ME&&val.statut==='propose')setTimeout(()=>{C.jours[k][cat]={...val,statut:'ok',reponse:ELLE};emettre('jours');ajMsg({de:ELLE,plan:true,texte:`✅ Diovana a dit oui : ${val.choix}`})},2500)},
@@ -767,10 +792,12 @@ let ongletActif='o-msg',messages=[],etatElle={},nonLus=0,listesPerso={};
 function demarrer(){
   $('#nomAutre').textContent=nom(ELLE);$('#avatar').textContent=nom(ELLE)[0];
   document.querySelectorAll('.js-elle').forEach(e=>e.textContent=nom(ELLE));
-  const ed=String(CONFIG.ensembleDepuis);if(/^\d{4}$/.test(ed))$('.compteur').innerHTML=`ensemble depuis<b>${ed}</b>♡`;else{const j=Math.floor((Date.now()-new Date(ed+'T00:00:00'))/864e5);$('#jours').textContent=Math.max(j,0)}
+  const ed=String(CONFIG.ensembleDepuis||'').trim(),edDate=/^\d{4}$/.test(ed)?ed+'-01-01':ed;const j=Math.floor((Date.now()-new Date(edDate+'T00:00:00'))/864e5);$('#jours').textContent=isNaN(j)?'♡':Math.max(j,0);
   const presence=()=>{if(!document.hidden)DB.majEtat(MOI,{enLigne:Date.now(),...(ongletActif==='o-msg'?{vu:Date.now()}:{})})};
   presence();setInterval(presence,25000);document.addEventListener('visibilitychange',presence);
-  DB.ecouterEtat(ELLE,e=>{etatElle=e;majStatut();afficherVu()});
+  DB.ecouterEtat(ELLE,e=>{etatElle=e;majStatut();afficherVu();majAvatar('#avatar',e.photo,nom(ELLE))});
+  DB.ecouterEtat(MOI,e=>majAvatar('#monAvatar',e.photo,nom(MOI)));
+  $('#monNom').textContent=nom(MOI);
   setInterval(majStatut,4000);
   DB.ecouterMessages(m=>{const avant=messages.length;messages=m;afficherMessages(avant);afficherAlbums()});
   DB.ecouterListes(l=>{listesPerso=l;afficherCartes()});
@@ -783,6 +810,19 @@ function demarrer(){
   DB.ecouterInstant(recevoirInstant);
   ouvrirQuotidien();
 }
+function majAvatar(sel,photo,n){const a=$(sel);if(!a)return;a.textContent=(n||'?')[0];
+  if(photo){a.classList.add('photo');a.style.backgroundImage=`url("${photo}")`}else{a.classList.remove('photo');a.style.backgroundImage=''}}
+$('#avatar').onclick=()=>{if(etatElle.photo)ouvrirMedia(etatElle.photo,'image',nom(ELLE))};
+$('#mPhoto').onclick=()=>$('#fPhoto').click();
+$('#fPhoto').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const i=new Image();i.onload=async()=>{
+    const T=320,c=document.createElement('canvas');c.width=c.height=T;const k=Math.min(i.width,i.height);
+    c.getContext('2d').drawImage(i,(i.width-k)/2,(i.height-k)/2,k,k,0,0,T,T);
+    await DB.majEtat(MOI,{photo:c.toDataURL('image/jpeg',.85)});
+    toast('Photo de profil mise à jour 💕');eclat(innerWidth/2,innerHeight/3,30,true);$('#menu').classList.remove('actif');
+  };i.onerror=()=>toast("Impossible de lire cette image 😕");i.src=URL.createObjectURL(f);
+};
 function majStatut(){
   const en=etatElle.enLigne&&Date.now()-etatElle.enLigne<60000;
   $('#avatar').classList.toggle('enligne',!!en);
@@ -842,7 +882,9 @@ function afficherMessages(avant){
     const reacs={...Object.fromEntries((m.coeurs||[]).map(e=>[e,'❤️'])),...(m.reactions||{})},ems=Object.values(reacs);
     let corps='';
     if(m.supprime)corps=`<div class="bulle supprime">🚫 Message supprimé</div>`;
-    else{corps=m.media?htmlMedia(m.media):'';if(m.texte)corps+=`<div class="bulle ${m.gros?'gros':''}">${esc(m.texte)}</div>`}
+    else{corps=m.media?htmlMedia(m.media):'';if(m.texte)corps+=`<div class="bulle ${m.gros?'gros':''}">${esc(m.texte)}</div>`;
+      if(m.reponseA)corps=`<div class="citation" data-cible="${esc(m.reponseA.id)}"><b>${m.reponseA.de===MOI?'Toi':esc(nom(m.reponseA.de))}</b><span>${esc(m.reponseA.apercu)}</span></div>`+corps}
+    corps='<span class="ic-rep">↩️</span>'+corps;
     h+=`<div class="msg ${c}" data-id="${esc(m.id)}">${corps}${ems.length&&!m.supprime?`<span class="reac">${[...new Set(ems)].join('')}${ems.length>1?`<small style="font-size:.7rem;margin-left:2px">${ems.length}</small>`:''}</span>`:''}<span class="heure">${m.modifie&&!m.supprime?'modifié · ':''}${hhmm(m.cree)}</span></div>`;
   });
   fil.innerHTML=h;afficherVu();
@@ -867,11 +909,45 @@ fil.addEventListener('pointerdown',e=>{
   longFait=false;depart=[e.clientX,e.clientY];
   appuiLong=setTimeout(()=>{longFait=true;vibrer();ouvrirActions(msg.dataset.id)},480);
 });
-fil.addEventListener('pointermove',e=>{if(appuiLong&&depart&&Math.hypot(e.clientX-depart[0],e.clientY-depart[1])>10){clearTimeout(appuiLong);appuiLong=null}});
-['pointerup','pointercancel','pointerleave'].forEach(ev=>fil.addEventListener(ev,()=>{clearTimeout(appuiLong);appuiLong=null}));
+let glisseEl=null,glisseDx=0,swipeFait=false;
+fil.addEventListener('pointerdown',e=>{const msg=e.target.closest('.msg');if(!msg||e.target.closest('.play,.citation'))return;glisseEl=msg;glisseDx=0},true);
+fil.addEventListener('pointermove',e=>{
+  if(appuiLong&&depart&&Math.hypot(e.clientX-depart[0],e.clientY-depart[1])>10){clearTimeout(appuiLong);appuiLong=null}
+  if(!glisseEl||!depart)return;
+  const dx=e.clientX-depart[0],dy=e.clientY-depart[1];
+  if(dx>8&&Math.abs(dx)>Math.abs(dy)*1.3){
+    glisseDx=Math.min(dx,90);glisseEl.classList.add('glisse');glisseEl.classList.remove('revient');glisseEl.style.transform=`translateX(${glisseDx}px)`;
+    const ic=glisseEl.querySelector('.ic-rep');if(ic){const p=Math.min(glisseDx/60,1);ic.style.opacity=p;ic.style.transform=`translateY(-50%) scale(${.5+p*.5})`}
+    if(glisseDx>=60&&!glisseEl.dataset.vib){glisseEl.dataset.vib=1;vibrer()}
+  }
+});
+function finGlisse(){
+  clearTimeout(appuiLong);appuiLong=null;
+  if(!glisseEl)return;const el=glisseEl;glisseEl=null;
+  if(glisseDx>=60){swipeFait=true;preparerReponse(el.dataset.id);setTimeout(()=>swipeFait=false,350)}
+  if(glisseDx>0){el.classList.remove('glisse');el.classList.add('revient');el.style.transform='';const ic=el.querySelector('.ic-rep');if(ic){ic.style.opacity=0;ic.style.transform=''}}
+  delete el.dataset.vib;glisseDx=0;
+}
+['pointerup','pointercancel','pointerleave'].forEach(ev=>fil.addEventListener(ev,finGlisse));
+
+/* ---------- Répondre à un message ---------- */
+let reponseA=null;
+const apercuMsg=m=>m.texte?m.texte.slice(0,90):m.media?.type==='audio'?'🎙️ Message vocal':m.media?.type==='video'?'🎬 Vidéo':m.media?.dessin?'🎨 Dessin':m.media?'📷 Photo':'';
+function preparerReponse(id){
+  const m=messages.find(x=>x.id===id);if(!m||m.plan||m.supprime)return;
+  reponseA={id:m.id,de:m.de,apercu:apercuMsg(m)};
+  $('#rbNom').textContent=m.de===MOI?'Toi':nom(m.de);$('#rbTexte').textContent=reponseA.apercu;
+  $('#reponseBarre').classList.remove('cache');texte.focus();
+}
+function annulerReponse(){reponseA=null;$('#reponseBarre').classList.add('cache')}
+$('#rbFermer').onclick=annulerReponse;
+fil.addEventListener('click',e=>{const c=e.target.closest('.citation');if(!c)return;e.stopPropagation();
+  const el=fil.querySelector(`.msg[data-id="${CSS.escape(c.dataset.cible)}"]`);
+  if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}else toast('Message trop ancien')},true);
 fil.addEventListener('contextmenu',e=>{const msg=e.target.closest('.msg');if(msg){e.preventDefault();if(!longFait){longFait=true;ouvrirActions(msg.dataset.id)}}});
 fil.addEventListener('click',e=>{
   if(longFait){longFait=false;return}
+  if(swipeFait)return;
   const pl=e.target.closest('.play');if(pl){lireAudio(pl.closest('.audio'));return}
   const msg=e.target.closest('.msg');if(!msg)return;
   const m=messages.find(x=>x.id===msg.dataset.id);if(!m||m.supprime)return;
@@ -894,6 +970,7 @@ function ouvrirActions(id){
   $('#fmApercu').textContent=m.texte||(m.media?.type==='audio'?'🎙️ Message vocal':m.media?.type==='video'?'🎬 Vidéo':m.media?'📷 Photo':'');
   $('#fmEmojis').innerHTML=['❤️','😂','😍','🥺','😮','😢','👍','🔥'].map(x=>`<button data-em="${x}" class="${r===x?'mien':''}">${x}</button>`).join('');
   $('#fmActions').innerHTML=[
+    `<button data-a="repondre">↩️ Répondre</button>`,
     m.texte&&!m.gros?`<button data-a="copier">📋 Copier le texte</button>`:'',
     m.media&&m.media.type!=='audio'?`<button data-a="ouvrir">🔍 Ouvrir</button>`:'',
     mien&&m.texte&&!m.media&&!m.gros?`<button data-a="modifier">✏️ Modifier</button>`:'',
@@ -913,6 +990,7 @@ $('#fmEmojis').addEventListener('click',e=>{
 $('#fmActions').addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b||!msgAction)return;const m=msgAction,a=b.dataset.a;
   if(a==='fermer')fermerActions();
+  else if(a==='repondre'){const id=m.id;fermerActions();preparerReponse(id)}
   else if(a==='copier'){try{await navigator.clipboard.writeText(m.texte)}catch(_){const t=document.createElement('textarea');t.value=m.texte;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}toast('Texte copié 📋');fermerActions()}
   else if(a==='ouvrir'){fermerActions();ouvrirMedia(m.media.url,m.media.type)}
   else if(a==='modifier'){$('#fmActions').classList.add('cache');$('#fmEmojis').classList.add('cache');$('#fmEdition').classList.remove('cache');$('#fmTexte').value=m.texte;setTimeout(()=>$('#fmTexte').focus(),100)}
@@ -965,9 +1043,10 @@ async function finirVocal(){
   const f=new File([new Blob(recMorceaux,{type})],'vocal.'+ext,{type});
   const prog=p=>$('#progMsg').style.width=p+'%';
   try{prog(3);const r=await DB.uploader(f,prog);setTimeout(()=>prog(0),400);
-    await DB.envoyer({de:MOI,media:{url:r.url,type:'audio',duree:Math.round(duree)}});
+    const rA=reponseA;annulerReponse();
+    await DB.envoyer({de:MOI,media:{url:r.url,type:'audio',duree:Math.round(duree)},...(rA?{reponseA:rA}:{})});
     const b=$('#recEnvoyer').getBoundingClientRect();eclat(b.left+20,b.top,16);
-  }catch(err){prog(0);toast("Le vocal n'est pas parti 😢")}
+  }catch(err){prog(0);toast("Le vocal n'est pas parti 😢 "+(err?.code||err?.message||err||''));console.error(err)}
 }
 $('#recAnnuler').onclick=()=>arreterVocal(true);
 $('#recEnvoyer').onclick=()=>arreterVocal(false);
@@ -987,7 +1066,9 @@ async function envoyerTexte(){
   const t=texte.value.trim();if(!t)return;texte.value='';texte.style.height='auto';majBoutonEnvoi();
   const gros=/^(\p{Extended_Pictographic}|️|‍|\s){1,12}$/u.test(t)&&[...t].length<=8;
   const r=$('#envoyer').getBoundingClientRect();eclat(r.left+22,r.top,14);
-  await DB.envoyer({de:MOI,texte:t,...(gros?{gros:true}:{})});DB.majEtat(MOI,{ecrit:0});
+  const rA=reponseA;annulerReponse();
+  try{await DB.envoyer({de:MOI,texte:t,...(gros?{gros:true}:{}),...(rA?{reponseA:rA}:{})})}catch(err){toast('Message non envoyé 😢 '+(err?.code||err?.message||''));texte.value=t;majBoutonEnvoi();return}
+  DB.majEtat(MOI,{ecrit:0}).catch(()=>{});
 }
 ['❤️','😘','🥰','🌹','🥺','😂','🤗','😍','💋','🙈','✨','💞'].forEach(em=>{
   const b=document.createElement('button');b.textContent=em;
@@ -1007,7 +1088,7 @@ async function televerser(f,barre){
     if(f.type.startsWith('image')&&!/gif/.test(f.type))f=await compresser(f);
     prog(3);const r=await DB.uploader(f,prog);setTimeout(()=>prog(0),400);
     return {...r,prise};
-  }catch(err){prog(0);toast("L'envoi a échoué 😢 "+(err||''));return null}
+  }catch(err){prog(0);toast("L'envoi a échoué 😢 "+(err?.code||err?.message||err||''));console.error(err);return null}
 }
 
 /* =====================================================================
