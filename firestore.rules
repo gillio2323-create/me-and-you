@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Seuls vous deux pouvez lire et écrire. Remplace les deux adresses.
+    function nousDeux() {
+      return request.auth != null
+        && request.auth.token.email.lower() in ['TON-EMAIL@exemple.com'.lower(), 'EMAIL-DE-DIOVANA@exemple.com'.lower()];
+    }
+    match /{document=**} {
+      allow read, write: if nousDeux();
+    }
+  }
+}
