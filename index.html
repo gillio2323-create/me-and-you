@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#0a0c22">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Nous deux">
+<meta name="apple-mobile-web-app-title" content="Me&amp;You">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
-<title>Nous deux ♡</title>
+<title>Me&amp;You ♡</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
@@ -21,55 +21,53 @@
    ===================================================================== */
 const CONFIG = {
   // 1) Collé depuis Firebase : Paramètres du projet → Vos applications → Config
+  //    Tant que apiKey vaut "A_REMPLIR", l'appli tourne en mode DÉMO.
   firebase: {
-    apiKey: "AIzaSyACly8zDeBURMhqW481zNqEmA_WrvrtIVg",
-    authDomain: "nous-deux-22747.firebaseapp.com",
-    projectId: "nous-deux-22747",
-    storageBucket: "nous-deux-22747.firebasestorage.app",
-    messagingSenderId: "640137569055",
-    appId: "1:640137569055:web:30c6851b1627228e58462a",
+    apiKey: "A_REMPLIR",
+    authDomain: "A_REMPLIR",
+    projectId: "A_REMPLIR",
+    storageBucket: "A_REMPLIR",
+    messagingSenderId: "A_REMPLIR",
+    appId: "A_REMPLIR",
   },
 
-  // 2) Cloudinary (photos et vidéos) : nom du cloud + preset « unsigned »
-  cloudinary: { cloudName: "cwqxyumm", preset: "nousdeux" },
-
-  // 3) Vous deux : adresse e-mail de connexion → prénom affiché
+  // 2) Vous deux : adresse e-mail de connexion → prénom affiché
   personnes: {
     "gillio2323@gmail.com": "Gillio",
-    "diovana2304@gmail.com": "Diovana",
+    "elmiraayokponhondo@gmail.com": "Elmira",
   },
 
-  // 4) Anniversaires (MM-JJ) : chacun voit le compte à rebours de l'autre
+  // 3) Anniversaires (MM-JJ) : chacun voit le compte à rebours de l'autre
   anniversaires: {
     "gillio2323@gmail.com": "02-18",
-    "diovana2304@gmail.com": "04-23",
+    "elmiraayokponhondo@gmail.com": "03-30",
   },
 
-  // 5) Date où vous vous êtes mis ensemble (AAAA-MM-JJ)
-  ensembleDepuis: "2023",
+  // 4) Date où vous vous êtes mis ensemble (AAAA-MM-JJ, ou juste l'année)
+  ensembleDepuis: "2026-11",
 
-  // 6) Verrou d'entrée : à chaque ouverture, une question que seule la bonne
+  // 5) Verrou d'entrée : à chaque ouverture, une question que seule la bonne
   //    personne connaît. Majuscules, accents et espaces ne comptent pas.
   //    Les réponses sont chiffrées (h:…) pour ne pas être lisibles dans le code.
-  //    Tant qu'une réponse vaut "A_REMPLIR", n'importe quelle réponse passe.
   verrou: {
-    "diovana2304@gmail.com": [
-      { question: "Quel est le deuxième prénom de Gillio ?", reponses: ["h:67384611f83bdf61d54457b30798bc97a5b4691c419fb22c64d6237ba8e8172c"] },
-      { question: "Où nous sommes-nous vus pour la première fois ?", reponses: ["h:7c63ec1ebcca3b0c7cf8aa0f8e88f31ee4c621bd27f6ad6bdf04f94331c0b086"] },
-      { question: "En quelle année avons-nous commencé à sortir ensemble ?", reponses: ["h:06381a32361dc6f1f0151c120a421c3aa5b8a21f64356079d5b485503250f829"] },
-      { question: "Quelle est la date de l'anniversaire de Gillio ? (jour/mois)", reponses: ["h:68fbb35865d7f95f324efc50bde1fe395aa343af3d7aa4d39ef470ff3b85c398", "h:93e78eeba3e09ac24c5364008e6544076c1e6a89e485d5573e023378111e7eae"] },
+    "elmiraayokponhondo@gmail.com": [
+      { question: "Le premier resto où nous sommes allés ?", reponses: ["h:2c40fd3d5d46cffc00c6259f7feccd22383e26f8586debcc0480d317a04d3947", "h:d456c7c02411385c96cca05b0c345e8ba2085c93071413ab109e36bc6d101898"] },
+      { question: "L'endroit où nous nous sommes embrassés pour la première fois ?", reponses: ["h:9588c3639875dc231ff0ccb6cbd63bd513e1e68dfb78fdb67579d9c4e55b5e7e"] },
+      { question: "Qui nous a interrompus quand nous étions à la plage ?", reponses: ["h:f44998c22e80e060e1c835cf5333890469759cacdcd050c278d74ceffac4143b"] },
+      { question: "Le nom du film que nous avons regardé au ciné ?", reponses: ["h:e82b6e101c8d18c252cd28ac80e113d900938cf06961bc98c8aecb014f2905de"] },
     ],
     "gillio2323@gmail.com": [
-      { question: "Où nous sommes-nous vus pour la première fois ?", reponses: ["h:7c63ec1ebcca3b0c7cf8aa0f8e88f31ee4c621bd27f6ad6bdf04f94331c0b086"] },
-      { question: "Quel est le nom du premier resto où nous sommes allés ?", reponses: ["h:d1402d1f769c6cb0b6d620f6b9805256be68882b631e1a05d0b8b7aac53435b5"] },
-      { question: "En quelle année avons-nous commencé à sortir ensemble ?", reponses: ["h:06381a32361dc6f1f0151c120a421c3aa5b8a21f64356079d5b485503250f829"] },
+      { question: "Le premier resto où nous sommes allés ?", reponses: ["h:2c40fd3d5d46cffc00c6259f7feccd22383e26f8586debcc0480d317a04d3947", "h:d456c7c02411385c96cca05b0c345e8ba2085c93071413ab109e36bc6d101898"] },
+      { question: "L'endroit où nous nous sommes embrassés pour la première fois ?", reponses: ["h:9588c3639875dc231ff0ccb6cbd63bd513e1e68dfb78fdb67579d9c4e55b5e7e"] },
+      { question: "Qui nous a interrompus quand nous étions à la plage ?", reponses: ["h:f44998c22e80e060e1c835cf5333890469759cacdcd050c278d74ceffac4143b"] },
+      { question: "Le nom du film que nous avons regardé au ciné ?", reponses: ["h:e82b6e101c8d18c252cd28ac80e113d900938cf06961bc98c8aecb014f2905de"] },
     ],
   },
 
-  // 7) Alertes même appli fermée (voir le guide)
+  // 6) Alertes même appli fermée, appels et stockage des photos/vidéos
   notifications: {
-    vapidKey: "BHHaCMBrst-L_BKOHcRTKFbAFV4YJ7nR7iRV7p3K5qP0yQfDUP03kWkl6R_u_aBmkk-UWjEsgYzM9-_udgz5hSI",   // Firebase → Paramètres du projet → Cloud Messaging → Certificats Web Push
-    relais: "https://nous-deux.gillio2323.workers.dev",     // adresse de ton Worker Cloudflare, ex. https://nous-deux.xxx.workers.dev
+    vapidKey: "A_REMPLIR",   // Firebase → Paramètres du projet → Cloud Messaging → Certificats Web Push
+    relais: "A_REMPLIR",     // adresse du Worker Cloudflare, ex. https://me-and-you.xxx.workers.dev
   },
 };
 </script>
@@ -426,7 +424,7 @@ header{gap:.5rem}
 <!-- CONNEXION -->
 <section id="connexion" class="cache">
   <div class="coeur-logo">💞</div>
-  <h1>Nous <span class="arc" style="font-style:italic">deux</span></h1>
+  <h1>Me<span class="arc" style="font-style:italic">&amp;</span>You</h1>
   <p>Notre petit monde, rien qu'à nous.</p>
   <form id="formConnexion" style="width:100%">
     <input class="champ" type="email" id="email" placeholder="Ton e-mail" autocomplete="username" required>
@@ -440,7 +438,7 @@ header{gap:.5rem}
 <section id="appli" class="cache">
   <header>
     <div class="avatar" id="avatar">D</div>
-    <div class="entete"><b id="nomAutre">Diovana</b><small id="statutAutre">…</small></div>
+    <div class="entete"><b id="nomAutre">Elmira</b><small id="statutAutre">…</small></div>
     <div class="compteur cache">ensemble depuis<b id="jours">0</b>jours ♡</div>
     <button class="btn-tete" id="btnAppel" aria-label="Appel vocal">📞</button>
     <button class="btn-tete" id="btnVisio" aria-label="Appel vidéo">🎥</button>
@@ -578,7 +576,7 @@ header{gap:.5rem}
 <section id="appel">
   <video id="vDistante" autoplay playsinline></video>
   <video id="vLocale" autoplay playsinline muted></video>
-  <div class="identite"><div class="grand-avatar" id="apAvatar">D</div><b id="apNom">Diovana</b><small id="apEtat">Appel…</small></div>
+  <div class="identite"><div class="grand-avatar" id="apAvatar">D</div><b id="apNom">Elmira</b><small id="apEtat">Appel…</small></div>
   <div class="commandes" id="apCommandes"></div>
 </section>
 
@@ -675,7 +673,7 @@ let DB;
 if(DEMO){
   DB=(()=>{
     const ME='moi@demo',ELLE='elle@demo',now=Date.now();
-    CONFIG.personnes={[ME]:'Gillio',[ELLE]:'Diovana'};
+    CONFIG.personnes={[ME]:'Gillio',[ELLE]:'Elmira'};
     const dans=j=>{const d=new Date(now+j*864e5);return String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
     CONFIG.anniversaires={[ME]:dans(120),[ELLE]:dans(46)};
     { const v=Object.values(CONFIG.verrou); CONFIG.verrou={[ME]:v[1]||v[0],[ELLE]:v[0]}; }
@@ -686,7 +684,7 @@ if(DEMO){
       {id:'a',de:ELLE,texte:"Coucou mon chéri 🥰",cree:now-3600e3*20},
       {id:'b',de:ME,texte:"Coucou ma chérie ❤️ Bien dormi ?",cree:now-3600e3*19.9},
       {id:'c',de:ELLE,texte:"😘",gros:true,cree:now-3600e3*19.8,coeurs:[ME]},
-      {id:'e',de:ELLE,plan:true,texte:"🎯 Diovana propose pour aujourd'hui : Balade à la plage",cree:now-60e3*5},
+      {id:'e',de:ELLE,plan:true,texte:"🎯 Elmira propose pour aujourd'hui : Balade à la plage",cree:now-60e3*5},
       {id:'d',de:ELLE,texte:"Tu as vu notre programme du jour ?",cree:now-60e3*4},
     ];
     C.jours[cle(new Date())]={activite:{choix:"Balade à la plage",par:ELLE,statut:'propose',maj:now-60e3*5}};
@@ -707,7 +705,7 @@ if(DEMO){
       async majEtat(e,o){C.etat[e]={...(C.etat[e]||{}),...o};if(o.photo)emettre('etat')},
       ecouterJour:(k,cb)=>ecoute('jours',()=>cb({...(C.jours[k]||{})})),
       async majJour(k,cat,val){C.jours[k]={...(C.jours[k]||{}),[cat]:val};emettre('jours');
-        if(val.par===ME&&val.statut==='propose')setTimeout(()=>{C.jours[k][cat]={...val,statut:'ok',reponse:ELLE};emettre('jours');ajMsg({de:ELLE,plan:true,texte:`✅ Diovana a dit oui : ${val.choix}`})},2500)},
+        if(val.par===ME&&val.statut==='propose')setTimeout(()=>{C.jours[k][cat]={...val,statut:'ok',reponse:ELLE};emettre('jours');ajMsg({de:ELLE,plan:true,texte:`✅ Elmira a dit oui : ${val.choix}`})},2500)},
       async historique(){return Object.entries(C.jours).map(([k,v])=>({k,v})).sort((a,b)=>a.k<b.k?1:-1)},
       ecouterListes:cb=>ecoute('listes',()=>cb({...C.listes})),
       async ajouterListe(cat,it){C.listes[cat]=[...(C.listes[cat]||[]),it];emettre('listes')},
@@ -821,10 +819,10 @@ $('#formConnexion').addEventListener('submit',async e=>{
    Verrou d'entrée
    ===================================================================== */
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
-async function empreinte(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('nous-deux|'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function empreinte(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('me-and-you|'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function verrouiller(suite){
   const qs=trouve(CONFIG.verrou||{},MOI)||[];
-  if(!qs.length||sessionStorage.getItem('nd-ouvert')===MOI){suite();return}
+  if(!qs.length||sessionStorage.getItem('mu-ouvert')===MOI){suite();return}
   const v=$('#verrou');v.classList.remove('cache');
   let i=Math.random()*qs.length|0,essais=0;
   const poser=()=>{$('#vQuestion').textContent=qs[i].question;$('#vRep').value='';$('#vErreur').textContent='';setTimeout(()=>$('#vRep').focus(),300)};
@@ -835,7 +833,7 @@ function verrouiller(suite){
     const q=qs[i];let ok=q.reponses.some(x=>x==='A_REMPLIR'||(!x.startsWith('h:')&&norm(x)&&r.includes(norm(x))));
     if(!ok&&q.reponses.some(x=>x.startsWith('h:'))){const cibles=new Set(q.reponses.filter(x=>x.startsWith('h:')));
       outer:for(let a=0;a<r.length;a++)for(let b=a+1;b<=r.length;b++){if(cibles.has('h:'+await empreinte(r.slice(a,b)))){ok=true;break outer}}}
-    if(ok){sessionStorage.setItem('nd-ouvert',MOI);v.classList.add('ouvert');$('#vCad').textContent='💖';eclat(innerWidth/2,innerHeight/2-60,50,true);
+    if(ok){sessionStorage.setItem('mu-ouvert',MOI);v.classList.add('ouvert');$('#vCad').textContent='💖';eclat(innerWidth/2,innerHeight/2-60,50,true);
       setTimeout(()=>{v.classList.add('cache');suite()},900)}
     else{essais++;const c=$('#vRep');c.classList.remove('secoue');c.offsetWidth;c.classList.add('secoue');vibrer();
       $('#vErreur').textContent=essais>=3?'Hmm… essaie une autre question 💭':'Ce n\'est pas ça… réessaie 💭'}
@@ -849,7 +847,7 @@ let ongletActif='o-msg',messages=[],etatElle={},nonLus=0,listesPerso={};
 function demarrer(){
   $('#nomAutre').textContent=nom(ELLE);$('#avatar').textContent=nom(ELLE)[0];
   document.querySelectorAll('.js-elle').forEach(e=>e.textContent=nom(ELLE));
-  const ed=String(CONFIG.ensembleDepuis||'').trim(),edDate=/^\d{4}$/.test(ed)?ed+'-01-01':ed;const j=Math.floor((Date.now()-new Date(edDate+'T00:00:00'))/864e5);$('#jours').textContent=isNaN(j)?'♡':Math.max(j,0);
+  const ed=String(CONFIG.ensembleDepuis||'').trim(),edDate=/^\d{4}$/.test(ed)?ed+'-01-01':/^\d{4}-\d{2}$/.test(ed)?ed+'-01':ed;const j=Math.floor((Date.now()-new Date(edDate+'T00:00:00'))/864e5);$('#jours').textContent=isNaN(j)?'♡':Math.max(j,0);
   const presence=()=>{if(!document.hidden)DB.majEtat(MOI,{enLigne:Date.now(),...(ongletActif==='o-msg'?{vu:Date.now()}:{})})};
   presence();setInterval(presence,25000);document.addEventListener('visibilitychange',presence);
   DB.ecouterEtat(ELLE,e=>{etatElle=e;majStatut();afficherVu();majAvatar('#avatar',e.photo,nom(ELLE))});
@@ -1431,7 +1429,7 @@ $('#fInstant').onchange=async e=>{
 let instantCourant=null;
 function recevoirInstant(i){
   if(!i||!i.url||i.de===MOI)return;
-  const vu=+localStorage.getItem('nd-instant-vu')||0;if(i.quand<=vu)return;
+  const vu=+localStorage.getItem('mu-instant-vu')||0;if(i.quand<=vu)return;
   instantCourant=i;
   if(document.hidden){notifier('⚡ Un instant de '+nom(i.de),'Ouvre vite pour le voir 📸');try{navigator.setAppBadge&&navigator.setAppBadge(1)}catch(_){}}
   afficherInstant();
@@ -1442,7 +1440,7 @@ function afficherInstant(){
   $('#iTitre').innerHTML=`⚡ Instant de ${esc(nom(i.de))}<small>${il}</small>`;
   $('#iCadre').innerHTML=i.type==='video'?`<video src="${esc(i.url)}" autoplay loop playsinline controls></video>`:`<img src="${esc(i.url)}" alt="">`;
   $('#instantVue').classList.add('actif');vibrer();setTimeout(()=>eclat(innerWidth/2,innerHeight/3,40,true),300);
-  localStorage.setItem('nd-instant-vu',i.quand);try{navigator.clearAppBadge&&navigator.clearAppBadge()}catch(_){}
+  localStorage.setItem('mu-instant-vu',i.quand);try{navigator.clearAppBadge&&navigator.clearAppBadge()}catch(_){}
 }
 $('#iFermer').onclick=()=>{$('#instantVue').classList.remove('actif');$('#iCadre').innerHTML=''};
 $('#iCoeur').onclick=()=>{DB.envoyer({de:MOI,plan:true,texte:`❤️ ${nom(MOI)} a adoré ton instant`});eclat(innerWidth/2,innerHeight/2,50,true);setTimeout(()=>$('#iFermer').click(),700)};
@@ -1453,12 +1451,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{naviga
 const PUSH_OK=!DEMO&&CONFIG.notifications&&CONFIG.notifications.vapidKey!=='A_REMPLIR'&&CONFIG.notifications.relais!=='A_REMPLIR';
 async function notifier(titre,corps){
   try{if(!('Notification' in window)||Notification.permission!=='granted')return;
-    const reg=await navigator.serviceWorker?.getRegistration();if(reg)reg.showNotification(titre,{body:corps,icon:'icon-192.png',badge:'icon-192.png',tag:'nous-deux'});else new Notification(titre,{body:corps,icon:'icon-192.png'})}catch(_){}
+    const reg=await navigator.serviceWorker?.getRegistration();if(reg)reg.showNotification(titre,{body:corps,icon:'icon-192.png',badge:'icon-192.png',tag:'me-and-you'});else new Notification(titre,{body:corps,icon:'icon-192.png'})}catch(_){}
 }
 async function enregistrerJeton(silencieux){
   try{
     const reg=await navigator.serviceWorker.ready;const t=await DB.jetonPush(reg);
-    if(t){await DB.ajouterJeton(MOI,t);try{localStorage.setItem('nd-jeton',t)}catch(_){}}
+    if(t){await DB.ajouterJeton(MOI,t);try{localStorage.setItem('mu-jeton',t)}catch(_){}}
     if(!silencieux)toast('Alertes activées 🔔 Tu seras prévenu(e) même appli fermée');
   }catch(err){if(!silencieux)toast("Impossible d'activer les alertes : "+(err?.code||err?.message||err))}
 }
@@ -1489,7 +1487,7 @@ async function pousser(titre,corps,tag){
   const env=DB.envoyer,inst=DB.envoyerInstant,sec=DB.envoyerSecret;
   DB.envoyer=async m=>{const r=await env(m);if(m.de===MOI){const n=nom(MOI);
     const c=m.texte?m.texte:m.media?.type==='audio'?'🎙️ Message vocal':m.media?.type==='video'?'🎬 Vidéo':m.media?.dessin?'🎨 Un dessin':m.media?'📷 Photo':'';
-    pousser(m.plan?'Nous deux 💞':n+' 💬',m.plan?c:c,m.plan?'plan':'msg')}return r};
+    pousser(m.plan?'Me&You 💞':n+' 💬',m.plan?c:c,m.plan?'plan':'msg')}return r};
   DB.envoyerInstant=async i=>{const r=await inst(i);pousser('⚡ Instant de '+nom(MOI),'Ouvre vite pour le voir 📸','instant');return r};
   DB.envoyerSecret=async x=>{const r=await sec(x);pousser('💌 Un secret de '+nom(MOI),'Une enveloppe scellée t\'attend…','secret');return r};
 }
@@ -1650,14 +1648,14 @@ function appliquerTheme(id){
   if(t.id==='nuit')delete document.body.dataset.theme;else document.body.dataset.theme=t.id;
   themeClair=t.id==='rose'||t.id==='lavande';
   document.querySelector('meta[name=theme-color]').content=t.meta;
-  try{localStorage.setItem('nd-theme',t.id)}catch(_){}
+  try{localStorage.setItem('mu-theme',t.id)}catch(_){}
   document.querySelectorAll('#choixThemes button').forEach(b=>b.classList.toggle('actif',b.dataset.t===t.id));
 }
 $('#choixThemes').innerHTML=THEMES.map(t=>`<button data-t="${t.id}"><i style="background:${t.ap}"></i>${t.nom}</button>`).join('');
 $('#choixThemes').onclick=e=>{const b=e.target.closest('button');if(b){appliquerTheme(b.dataset.t);eclat(innerWidth/2,innerHeight-200,30)}};
 $('#themes').onclick=e=>{if(e.target.id==='themes')$('#themes').classList.remove('actif')};
 $('#mTheme').onclick=()=>$('#themes').classList.add('actif');
-appliquerTheme((()=>{try{return localStorage.getItem('nd-theme')}catch(_){return null}})()||'nuit');
+appliquerTheme((()=>{try{return localStorage.getItem('mu-theme')}catch(_){return null}})()||'nuit');
 
 /* =====================================================================
    Le quotidien : question du jour, question sensuelle, conseil, qui de nous deux
