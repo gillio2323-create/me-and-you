@@ -1,7 +1,7 @@
-// Service worker « Nous deux » : installation, démarrage rapide et alertes.
-const C='nous-deux-v3';
+// Service worker « Me&You » : installation, démarrage rapide et alertes.
+const C='me-and-you-v1';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'])));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('me-and-you-')&&x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin)return; // Firebase / Cloudinary : toujours en direct
@@ -12,9 +12,9 @@ self.addEventListener('fetch',e=>{
 self.addEventListener('push',e=>{
   let d={};
   try{const j=e.data?e.data.json():{};d=j.data||j.notification||j}catch(_){d={corps:e.data?e.data.text():''}}
-  const titre=d.titre||d.title||'Nous deux 💞';
+  const titre=d.titre||d.title||'Me&You 💞';
   e.waitUntil((async()=>{
-    await self.registration.showNotification(titre,{body:d.corps||d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||'nous-deux',renotify:true,vibrate:[80,40,80],data:{url:'./'}});
+    await self.registration.showNotification(titre,{body:d.corps||d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||'me-and-you',renotify:true,vibrate:[80,40,80],data:{url:'./'}});
     try{if(self.navigator&&self.navigator.setAppBadge)await self.navigator.setAppBadge(1)}catch(_){}
   })());
 });
