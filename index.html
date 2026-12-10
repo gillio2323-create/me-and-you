@@ -431,6 +431,7 @@ header{gap:.5rem}
     <input class="champ" type="password" id="mdp" placeholder="Mot de passe" autocomplete="current-password" required>
     <button class="btn plein" type="submit">Entrer</button>
     <div class="erreur" id="erreurConnexion"></div>
+    <button type="button" id="mdpOublie" style="background:none;border:0;color:inherit;opacity:.8;text-decoration:underline;font:inherit;font-size:.9rem;cursor:pointer;margin-top:.2rem">Mot de passe oublié ?</button>
   </form>
 </section>
 
@@ -878,7 +879,7 @@ if(DEMO){
     C.etat[ELLE]={enLigne:now,vu:now};
     const ajMsg=m=>{C.messages.push({id:'m'+Math.random(),cree:Date.now(),...m});emettre('messages')};
     return {
-      connexion:cb=>setTimeout(()=>cb(ME),200),seConnecter:async()=>{},deconnecter:async()=>location.reload(),
+      connexion:cb=>setTimeout(()=>cb(ME),200),seConnecter:async()=>{},oublie:async()=>{},deconnecter:async()=>location.reload(),
       ecouterMessages:cb=>ecoute('messages',()=>cb(C.messages.slice())),
       async envoyer(m){ajMsg(m);if(m.de===ME&&!m.plan){
         setTimeout(()=>{C.etat[ELLE]={...C.etat[ELLE],vu:Date.now(),ecrit:Date.now(),enLigne:Date.now()};emettre('etat')},700);
@@ -933,6 +934,7 @@ if(DEMO){
   DB={
     connexion:cb=>A.onAuthStateChanged(auth,u=>cb(u?u.email.toLowerCase():null)),
     seConnecter:(e,m)=>A.signInWithEmailAndPassword(auth,e,m),
+    oublie:e=>{auth.languageCode='fr';return A.sendPasswordResetEmail(auth,e)},
     deconnecter:()=>A.signOut(auth),
     ecouterMessages:cb=>F.onSnapshot(F.query(F.collection(fs,'messages'),F.orderBy('cree','desc'),F.limit(300)),s=>cb(docs(s,'cree').reverse()),err),
     envoyer:m=>F.addDoc(F.collection(fs,'messages'),{...m,cree:F.serverTimestamp()}),
@@ -986,7 +988,7 @@ if(DEMO)$('#bandeauDemo').classList.remove('cache');
 const trouve=(obj,e)=>{const k=Object.keys(obj).find(k=>k.toLowerCase()===e);return k?obj[k]:null};
 const nom=e=>trouve(CONFIG.personnes,e)||'?';
 // ---------- Mises à jour : nouvelle version => reconnexion obligatoire ----------
-const VERSION_APP='2026-12-11-1';
+const VERSION_APP='2026-12-11-2';
 let versionVue=null;try{versionVue=localStorage.getItem('mu-version')}catch(_){}
 const majImposee=!DEMO&&versionVue!==VERSION_APP;
 async function verifierMaj(){
@@ -1011,6 +1013,13 @@ $('#formConnexion').addEventListener('submit',async e=>{
   try{await DB.seConnecter($('#email').value.trim(),$('#mdp').value)}
   catch(_){$('#erreurConnexion').textContent="E-mail ou mot de passe incorrect."}
 });
+$('#mdpOublie').onclick=async()=>{
+  const e=$('#email').value.trim().toLowerCase(),err=$('#erreurConnexion');
+  if(!e){err.textContent="Écris d'abord ton e-mail ci-dessus, puis appuie à nouveau ici.";$('#email').focus();return}
+  if(!Object.keys(CONFIG.personnes).map(x=>x.toLowerCase()).includes(e)){err.textContent="Cet e-mail ne fait pas partie de Me&You.";return}
+  try{await DB.oublie(e);err.textContent='';toast("📩 Lien envoyé à "+e+" (regarde aussi dans les spams)")}
+  catch(_){err.textContent="Envoi impossible pour le moment, réessaie dans un instant."}
+};
 
 /* =====================================================================
    Verrou d'entrée
