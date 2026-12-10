@@ -617,27 +617,211 @@ const CATEGORIES=[
    items:["Sauce gombo","Pâte rouge (amiwo)","Atassi","Igname pilée sauce arachide","Riz au gras","Poisson braisé","Spaghetti","Akassa","Ablo","Crêpes","Un gâteau","Jus de bissap","Ta spécialité"]},
 ];
 const VERITES=[
-  "Qu'est-ce que tu as ressenti la première fois qu'on s'est vus ?","Quel est ton souvenir préféré de nous deux ?","À quel moment as-tu su que tu m'aimais ?",
-  "Qu'est-ce que je fais qui t'agace mais que tu n'oses pas me dire ?","Quelle est la chose la plus romantique que tu aimerais qu'on fasse ?",
-  "Si tu pouvais changer une seule chose dans notre couple, ce serait quoi ?","Quel surnom aimerais-tu que je te donne ?","Quelle est ta plus grande peur pour nous ?",
-  "Quel jour m'as-tu trouvé(e) le plus attirant(e) ?","Qu'est-ce qui déclenche ta jalousie ?","Quelle chanson te fait penser à nous ?","Où aimerais-tu qu'on voyage ensemble ?",
-  "Qu'est-ce que tu n'as jamais osé me demander ?","Combien d'enfants tu imagines qu'on aura ?","À quoi as-tu pensé la dernière fois que tu as pensé à moi avant de dormir ?",
-  "Qu'est-ce qui t'a le plus touché(e) venant de moi ?","Quelle est la chose la plus folle que tu ferais pour moi ?","Qu'est-ce que tu préfères quand on est seuls tous les deux ?",
-  "Après une dispute, qu'est-ce qui te fait me pardonner tout de suite ?","Quel est ton secret le plus mignon ?","Quelle qualité admires-tu le plus chez moi ?",
-  "Qu'est-ce qui te manque le plus quand on n'est pas ensemble ?","Décris notre couple en trois mots.","De quel bisou te souviens-tu le plus ?",
-  "Qu'est-ce que tu ne m'as jamais dit et que tu aimerais me dire ?","Comment tu nous imagines dans 10 ans ?","Quel est le plus beau compliment que je t'ai fait ?",
-  "Quelle partie de moi préfères-tu ?","Qu'est-ce qui te fait sourire quand tu penses à moi ?","Quelle est ta sortie idéale avec moi ?",
+  "Qu'est-ce que tu as ressenti la première fois qu'on s'est vus ?",
+  "Quel est ton souvenir préféré de nous deux ?",
+  "À quel moment as-tu su que tu m'aimais ?",
+  "Qu'est-ce que je fais qui t'agace mais que tu n'oses pas me dire ?",
+  "Quelle est la chose la plus romantique que tu aimerais qu'on fasse ?",
+  "Si tu pouvais changer une seule chose dans notre couple, ce serait quoi ?",
+  "Quel surnom aimerais-tu que je te donne ?",
+  "Quelle est ta plus grande peur pour nous ?",
+  "Quel jour m'as-tu trouvé(e) le plus attirant(e) ?",
+  "Qu'est-ce qui déclenche ta jalousie ?",
+  "Quelle chanson te fait penser à nous ?",
+  "Où aimerais-tu qu'on voyage ensemble ?",
+  "Qu'est-ce que tu n'as jamais osé me demander ?",
+  "Combien d'enfants tu imagines qu'on aura ?",
+  "À quoi as-tu pensé la dernière fois que tu as pensé à moi avant de dormir ?",
+  "Qu'est-ce qui t'a le plus touché(e) venant de moi ?",
+  "Quelle est la chose la plus folle que tu ferais pour moi ?",
+  "Qu'est-ce que tu préfères quand on est seuls tous les deux ?",
+  "Après une dispute, qu'est-ce qui te fait me pardonner tout de suite ?",
+  "Quel est ton secret le plus mignon ?",
+  "Quelle qualité admires-tu le plus chez moi ?",
+  "Qu'est-ce qui te manque le plus quand on n'est pas ensemble ?",
+  "Décris notre couple en trois mots.",
+  "De quel bisou te souviens-tu le plus ?",
+  "Qu'est-ce que tu ne m'as jamais dit et que tu aimerais me dire ?",
+  "Comment tu nous imagines dans 10 ans ?",
+  "Quel est le plus beau compliment que je t'ai fait ?",
+  "Quelle partie de moi préfères-tu ?",
+  "Qu'est-ce qui te fait sourire quand tu penses à moi ?",
+  "Quelle est ta sortie idéale avec moi ?",
+  "Quelle est la partie de mon corps que tu regardes le plus quand je ne vois pas ?",
+  "Quel est ton fantasme le plus fou avec moi ?",
+  "Quel est l'endroit le plus osé où tu aimerais qu'on s'embrasse ?",
+  "À quoi as-tu pensé la dernière fois que tu as eu envie de moi ?",
+  "Qu'est-ce qui te donne le plus envie de moi : mon regard, ma voix ou mon corps ?",
+  "Quelle est la tenue dans laquelle tu me trouves le/la plus sexy ?",
+  "Quelle est la chose la plus coquine que tu aies imaginée avec moi ?",
+  "As-tu déjà rêvé de moi d'une façon très coquine ? Raconte.",
+  "Quel est ton endroit le plus sensible ?",
+  "Qu'est-ce que tu aimerais que je te fasse ce soir ?",
+  "Quel est le moment où tu as eu le plus de mal à te retenir de m'embrasser ?",
+  "Qu'est-ce qui te fait le plus d'effet quand je te touche ?",
+  "Quel est ton plus beau souvenir intime de nous ?",
+  "Qu'aimerais-tu essayer avec moi que tu n'as jamais osé proposer ?",
+  "Préfères-tu la tendresse ou la passion ? Sois honnête.",
+  "Quel est le texto de moi qui t'a le plus troublé(e) ?",
+  "Quel compliment sur ton corps aimerais-tu entendre ?",
+  "Qu'est-ce qui te rend le plus jaloux/jalouse quand on est dehors ?",
+  "Quand as-tu eu le plus envie de moi en public ?",
+  "Qu'est-ce que tu aimes le plus que je porte… ou que je ne porte pas ?",
+  "Quel est le mot qui te fait fondre quand je te le murmure ?",
+  "Quelle partie de ton corps aimerais-tu que j'embrasse plus souvent ?",
+  "Quel est ton moment préféré pour un câlin coquin ?",
+  "Quelle chanson mettrais-tu pour une nuit torride à deux ?",
+  "As-tu déjà pensé à moi d'une façon pas très sage au travail ou en cours ?",
+  "Quel est le geste de moi qui te rend complètement fou/folle ?",
+  "Quelle est la chose la plus sexy que j'aie faite sans m'en rendre compte ?",
+  "Si tu devais noter nos baisers sur 10, quelle note ? Pourquoi ?",
+  "Quel est ton plus grand désir secret avec moi ?",
+  "Où aimerais-tu qu'on passe une nuit inoubliable ?",
+  "Qu'est-ce que tu voudrais que je te dise pendant un moment intime ?",
+  "Qu'est-ce qui te fait rougir chez moi ?",
+  "Plutôt lumière allumée ou éteinte ? Pourquoi ?",
+  "Quel est le plus long moment que tu aies passé à penser à mon corps ?",
+  "Quelle photo de moi garderais-tu en secret ?",
+  "Quelle est la chose la plus coquine que tu aies faite en pensant à moi ?",
+  "Qu'est-ce que tu aimes le plus dans ma façon d'embrasser ?",
+  "Préfères-tu me déshabiller ou me regarder me déshabiller ?",
+  "Quel jeu coquin aimerais-tu qu'on fasse ensemble ?",
+  "Qu'est-ce qui te ferait craquer en moins de 10 secondes ?",
+  "Quelle est ta position préférée pour un câlin ?",
+  "Qu'est-ce qui te fait te sentir le/la plus désiré(e) par moi ?",
+  "Quel est le détail de mon corps que tu adores ?",
+  "Si tu avais une nuit entière pour me faire plaisir, par quoi commencerais-tu ?",
+  "Quel est le vêtement de moi que tu aimerais m'enlever en premier ?",
+  "Raconte-moi ton rêve le plus sensuel avec moi.",
+  "As-tu déjà eu envie de moi en plein appel vidéo ?",
+  "Quelle est la chose que tu adores que je fasse avec mes lèvres ?",
+  "Qu'est-ce que tu aimerais que je t'envoie comme photo ce soir ?",
+  "Quel est le moment de nos câlins que tu préfères ?",
+  "Est-ce que tu aimes quand je te provoque ? Jusqu'où ?",
+  "Quel est ton plus grand point faible face à moi ?",
+  "Quelle est l'odeur de moi qui te rend fou/folle ?",
+  "Si on était seuls là, maintenant, qu'est-ce qui se passerait ?",
+  "Qu'est-ce que tu trouves le plus sexy dans ma silhouette ?",
+  "Quelle danse aimerais-tu que je te fasse ?",
+  "Quel est le plus beau moment où tu m'as trouvé(e) irrésistible ?",
+  "Qu'est-ce que tu aimerais qu'on fasse sous la douche ?",
+  "Quelle est la plus grosse envie que tu as eue de moi cette semaine ?",
+  "Quel est ton souvenir le plus chaud de nous deux ?",
+  "Qu'est-ce que tu ressens quand je t'embrasse dans le cou ?",
+  "Quelle est la chose la plus osée que tu ferais si j'étais à côté de toi ?",
+  "Est-ce que tu as déjà regardé mes photos en pensant à des choses coquines ?",
+  "Quelle partie de ton corps préfères-tu que je regarde ?",
+  "Quel est le défi coquin que tu rêverais de me lancer ?",
+  "Qu'est-ce que tu aimerais qu'on fasse lors de notre prochaine nuit ensemble ?",
 ];
 const ACTIONS=[
-  "Envoie-moi un vocal où tu dis « je t'aime » de la façon la plus mignonne possible.","Envoie un selfie avec ta plus belle grimace.","Écris-moi un petit poème de 4 lignes.",
-  "Envoie-moi 10 emojis qui me décrivent.","Fais-moi un dessin de nous deux dans l'onglet Dessin.","Envoie-moi un selfie avec ton plus beau sourire.","Fais-moi 3 compliments, là, maintenant.",
-  "Chante-moi le refrain de notre chanson en vocal.","Mets une photo de nous en statut WhatsApp pendant 24 h.","Propose-moi une sortie pour ce week-end dans l'onglet Aujourd'hui.",
-  "Écris « je t'aime » dans 3 langues différentes.","Fais-moi une déclaration en 3 phrases.","Imite ma façon de parler dans un vocal.",
-  "La prochaine fois qu'on se voit : un câlin de 30 secondes sans parler.","La prochaine fois qu'on se voit : un bisou surprise.","La prochaine fois qu'on se voit : un massage des épaules de 5 minutes.",
-  "Raconte-moi ta journée en 5 emojis.","Envoie-moi un message vocal en chuchotant.","Danse 10 secondes sur notre chanson et envoie la vidéo.",
-  "Écris-moi une promesse que tu tiendras cette semaine.","Prépare-moi une petite surprise pour notre prochaine sortie.","Dessine un cœur sur papier et envoie-le en photo.",
-  "Appelle-moi juste pour dire « tu me manques », puis raccroche.","Envoie-moi la photo de nous que tu préfères.","Écris-moi ce que tu aimes chez moi en commençant chaque ligne par une lettre de mon prénom.",
+  "Envoie-moi un vocal où tu dis « je t'aime » de la façon la plus mignonne possible.",
+  "Envoie un selfie avec ta plus belle grimace.",
+  "Écris-moi un petit poème de 4 lignes.",
+  "Envoie-moi 10 emojis qui me décrivent.",
+  "Fais-moi un dessin de nous deux dans l'onglet Dessin.",
+  "Envoie-moi un selfie avec ton plus beau sourire.",
+  "Fais-moi 3 compliments, là, maintenant.",
+  "Chante-moi le refrain de notre chanson en vocal.",
+  "Écris « je t'aime » dans 3 langues différentes.",
+  "Fais-moi une déclaration en 3 phrases.",
+  "Envoie-moi un message vocal en chuchotant.",
+  "Danse 10 secondes sur notre chanson et envoie la vidéo.",
+  "Écris-moi une promesse que tu tiendras cette semaine.",
+  "Appelle-moi juste pour dire « tu me manques », puis raccroche.",
+  "Envoie-moi la photo de nous que tu préfères.",
+  "Envoie-moi un selfie avec ton regard le plus séducteur.",
+  "Envoie-moi un vocal où tu me dis ce que tu me ferais si j'étais là.",
+  "Envoie-moi une photo de tes lèvres en train de m'envoyer un bisou.",
+  "Écris-moi le message le plus coquin que tu oses.",
+  "Envoie-moi un selfie au lit, sous la couette.",
+  "Envoie-moi un vocal en murmurant mon prénom de la façon la plus sensuelle possible.",
+  "Décris-moi en 3 phrases le baiser que tu me donnerais là, maintenant.",
+  "Envoie-moi une photo de ta tenue de nuit.",
+  "Envoie-moi une photo de toi qui te mords la lèvre.",
+  "Fais-moi une danse sensuelle de 15 secondes en vidéo.",
+  "Écris-moi ce que tu me ferais pendant 5 minutes si on était seuls.",
+  "Envoie-moi une photo de ton cou… là où tu veux que je t'embrasse.",
+  "Envoie-moi un vocal où tu soupires d'envie.",
+  "Envoie-moi un selfie dans le miroir, dans ta tenue préférée.",
+  "Décris-moi notre prochaine nuit ensemble en 5 lignes.",
+  "Envoie-moi un message qui commence par « Ce soir, j'aimerais… ».",
+  "Choisis une partie de mon corps et écris-moi ce que tu lui ferais.",
+  "Envoie-moi une photo de toi qui sort de la douche (serviette autorisée 😏).",
+  "Fais-moi un clin d'œil en vidéo, avec ton regard le plus coquin.",
+  "Envoie-moi 5 emojis qui résument ce que tu as envie de me faire.",
+  "Écris-moi ton fantasme le plus doux en 3 phrases.",
+  "Envoie-moi une photo de ton épaule dénudée.",
+  "Envoie-moi un vocal où tu me dis ce que tu aimes le plus dans mon corps.",
+  "Change ton fond d'écran pour une photo de moi pendant 24 h, et envoie la preuve.",
+  "Envoie-moi une photo de toi allongé(e), avec ton plus beau regard.",
+  "Écris-moi un petit mot que tu aimerais me glisser à l'oreille.",
+  "La prochaine fois qu'on se voit : un baiser de 30 secondes sans t'arrêter.",
+  "La prochaine fois qu'on se voit : un massage de 10 minutes, avec de l'huile.",
+  "La prochaine fois qu'on se voit : embrasse-moi le cou jusqu'à ce que je craque.",
+  "La prochaine fois qu'on se voit : un slow très collé, les yeux dans les yeux.",
+  "La prochaine fois qu'on se voit : c'est toi qui me déshabilles, lentement.",
+  "La prochaine fois qu'on se voit : bande-moi les yeux et embrasse-moi où tu veux.",
+  "La prochaine fois qu'on se voit : 10 bisous à 10 endroits différents.",
+  "La prochaine fois qu'on se voit : une douche à deux.",
+  "La prochaine fois qu'on se voit : réveille-moi de la façon la plus douce et coquine possible.",
+  "La prochaine fois qu'on se voit : chuchote-moi trois envies à l'oreille.",
+  "La prochaine fois qu'on se voit : tu choisis ma tenue pour toute la soirée.",
+  "Envoie-moi une photo de toi en me montrant ton plus beau sourire coquin.",
+  "Fais-moi un vocal de 20 secondes sur ce que tu ressens quand je t'embrasse.",
+  "Écris-moi ce que tu portes en ce moment, en détail.",
+  "Envoie-moi une photo de tes pieds dans ton lit 😄.",
+  "Envoie-moi un vocal en riant de façon séduisante.",
+  "Envoie-moi une vidéo de 5 secondes où tu m'envoies un bisou au ralenti.",
+  "Décris-moi ton plus beau souvenir de nos câlins.",
+  "Écris-moi un message qui me fera rougir.",
+  "Fais une liste de 5 endroits où tu aimerais m'embrasser.",
+  "Envoie-moi une photo de toi avec un de mes vêtements.",
+  "Envoie-moi une photo floue mais suggestive, à moi de deviner.",
+  "Envoie-moi une photo qui me donne envie de te rejoindre tout de suite.",
+  "Envoie-moi un vocal où tu me dis bonne nuit de la façon la plus sexy possible.",
+  "Écris-moi les 3 choses que tu préfères dans nos moments intimes.",
+  "Choisis une chanson sensuelle et envoie-la-moi avec un petit mot.",
+  "Envoie-moi un selfie avec ta tenue la plus légère.",
+  "Fais-moi une danse lente sur une chanson d'amour en vidéo.",
+  "Écris-moi le scénario de notre rendez-vous parfait, du dîner jusqu'au matin.",
 ];
+// Actions réservées à une seule personne (tirées seulement pour elle)
+const ACTIONS_ELMIRA=[
+  "Twerke 15 secondes sur la chanson de ton choix et envoie-moi la vidéo 🍑.",
+  "Envoie-moi une photo de toi en bikini.",
+  "Envoie-moi une photo de toi en maillot de bain deux-pièces.",
+  "Envoie-moi un selfie dans le miroir en maillot de bain, ta pose la plus sexy.",
+  "Fais une danse sensuelle de 20 secondes en maillot de bain et envoie la vidéo.",
+  "Twerke sur notre chanson et envoie la vidéo, sans rire 😏.",
+  "Envoie-moi une photo de toi de dos en bikini.",
+  "Envoie-moi une photo de toi avec ta plus jolie tenue de nuit.",
+  "Envoie-moi une vidéo où tu fais une petite danse du ventre.",
+  "Envoie-moi une photo de tes jambes, la plus jolie possible.",
+  "Envoie-moi une photo de toi en robe moulante.",
+  "Envoie-moi une vidéo de toi qui balances des hanches sur un afrobeat.",
+  "Fais un défilé de 3 tenues (dont un maillot) et envoie-moi les photos.",
+  "Envoie-moi une photo de toi en bikini avec ton regard le plus coquin.",
+  "La prochaine fois qu'on se voit : une danse sensuelle rien que pour moi.",
+  "La prochaine fois qu'on se voit : un twerk rien que pour moi.",
+  "Envoie-moi un selfie en tenue de sport moulante après ta séance.",
+  "Envoie-moi une photo de toi en maillot de bain allongée au soleil… ou sur ton lit.",
+];
+const ACTIONS_GILLIO=[
+  "Envoie-moi une photo de toi torse nu.",
+  "Envoie-moi une vidéo de toi qui fais 10 pompes torse nu.",
+  "Fais-moi une danse sensuelle de 20 secondes en vidéo.",
+  "Envoie-moi une photo de toi en chemise ouverte.",
+  "Envoie-moi une photo de toi en sortant de la douche, serviette autour de la taille.",
+  "Envoie-moi un selfie dans le miroir en montrant tes bras.",
+  "Envoie-moi une vidéo de toi qui chantes une chanson d'amour en me regardant.",
+  "La prochaine fois qu'on se voit : un massage complet rien que pour moi.",
+  "La prochaine fois qu'on se voit : un strip-tease rien que pour moi.",
+  "Envoie-moi une photo de toi en tenue de sport après ta séance.",
+  "Envoie-moi une vidéo de toi qui danses un coupé-décalé torse nu.",
+  "Envoie-moi une photo de toi allongé, avec ton regard le plus séducteur.",
+];
+const actionsPour=e=>ACTIONS.concat(nom(e)==="Elmira"?ACTIONS_ELMIRA:nom(e)==="Gillio"?ACTIONS_GILLIO:[]);
 
 /* Date de prise de vue dans les photos (EXIF) */
 async function dateDePrise(f){
@@ -734,7 +918,7 @@ if(DEMO){
     ecouterAV:cb=>ecoute('av',()=>cb({...C.av})),
       async majAV(v){C.av=v;emettre('av');
         if(v.tour===ELLE&&v.statut==='repondu')setTimeout(()=>{const type=Math.random()<.5?'verite':'action';
-          C.av={...C.av,joueur:ELLE,type,question:hasard(type==='verite'?VERITES:ACTIONS),statut:'attente'};emettre('av');
+          C.av={...C.av,joueur:ELLE,type,question:hasard(type==='verite'?VERITES:actionsPour(ELLE)),statut:'attente'};emettre('av');
           setTimeout(()=>{const r=type==='verite'?"Hihi, je te dirai en face 🙈":"C'est fait ✅";
             C.av={...C.av,statut:'repondu',reponse:r,tour:ME,hist:[{joueur:ELLE,type,question:C.av.question,reponse:r,quand:Date.now()},...(C.av.hist||[])].slice(0,15)};emettre('av')},3500)},1500)},
     };
@@ -801,8 +985,21 @@ let MOI=null,ELLE=null;
 if(DEMO)$('#bandeauDemo').classList.remove('cache');
 const trouve=(obj,e)=>{const k=Object.keys(obj).find(k=>k.toLowerCase()===e);return k?obj[k]:null};
 const nom=e=>trouve(CONFIG.personnes,e)||'?';
+// ---------- Mises à jour : nouvelle version => reconnexion obligatoire ----------
+const VERSION_APP='2026-12-11-1';
+let versionVue=null;try{versionVue=localStorage.getItem('mu-version')}catch(_){}
+const majImposee=!DEMO&&versionVue!==VERSION_APP;
+async function verifierMaj(){
+  try{const t=await fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());
+    const m=/const VERSION_APP='([^']+)'/.exec(t);if(m&&m[1]!==VERSION_APP)location.reload()}catch(_){}
+}
+setInterval(verifierMaj,120000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verifierMaj()});
 DB.connexion(email=>{
-  if(!email){$('#connexion').classList.remove('cache');$('#appli').classList.add('cache');return}
+  if(email&&majImposee&&versionVue!==VERSION_APP){
+    try{localStorage.setItem('mu-version',VERSION_APP)}catch(_){};versionVue=VERSION_APP;
+    toast("✨ Nouvelle version installée : reconnecte-toi");DB.deconnecter();return}
+  if(!email){try{localStorage.setItem('mu-version',VERSION_APP)}catch(_){};versionVue=VERSION_APP;$('#connexion').classList.remove('cache');$('#appli').classList.add('cache');return}
   const liste=Object.keys(CONFIG.personnes).map(e=>e.toLowerCase());
   if(!liste.includes(email)){toast("Cet espace est réservé à nous deux 💕");DB.deconnecter();return}
   MOI=email;ELLE=liste.find(e=>e!==email);
@@ -1329,8 +1526,8 @@ function tirer(){
   const type=Math.random()<.5?'verite':'action';let n=0;
   const pas=()=>{n++;$('#avRoule').textContent=n%2?'Vérité':'Action';$('#avRoule').style.color=n%2?'#7fd0ff':'#ff8fab';vibrer();
     if(n<14+(type==='verite'?1:0))setTimeout(pas,70+n*n*2.2);
-    else{const deja=(av.hist||[]).map(h=>h.question),liste=(type==='verite'?VERITES:ACTIONS).filter(q=>!deja.includes(q));
-      const question=hasard(liste.length?liste:(type==='verite'?VERITES:ACTIONS));
+    else{const deja=(av.hist||[]).map(h=>h.question),pool=type==='verite'?VERITES:actionsPour(MOI),liste=pool.filter(q=>!deja.includes(q));
+      const question=hasard(liste.length?liste:pool);
       const r=$('#avRoule').getBoundingClientRect();eclat(r.left+r.width/2,r.top+r.height/2,40);
       setTimeout(()=>{avTirage=false;DB.majAV({...av,joueur:MOI,tour:MOI,type,question,statut:'attente',reponse:''})},700)}};
   pas();
@@ -1820,14 +2017,128 @@ const CONSEILS=[
   ["Rappelez-vous ensemble comment vous vous êtes rencontrés : raconter votre histoire renforce le lien.","Inspiré de John Gottman"],
 ];
 const QUI=[
-  "Qui est le plus jaloux des deux ?","Qui s'excuse en premier ?","Qui est le plus romantique ?","Qui a dit « je t'aime » en premier ?","Qui est le plus gourmand ?",
-  "Qui est toujours en retard ?","Qui dort le plus ?","Qui est le plus têtu ?","Qui survivrait le mieux sur une île déserte ?","Qui fait le plus de bêtises ?",
-  "Qui pleure devant les films ?","Qui est le plus drôle ?","Qui envoie le plus de messages ?","Qui boude le plus longtemps ?","Qui cuisine le mieux ?",
-  "Qui dépense le plus ?","Qui est le plus câlin ?","Qui fait le premier pas après une dispute ?","Qui oublie les dates importantes ?","Qui danse le mieux ?",
-  "Qui prend le plus de selfies ?","Qui est le plus organisé ?","Qui est le plus patient ?","Qui a le plus de caprices ?","Qui choisit toujours le resto ?",
-  "Qui se réveille le plus tôt ?","Qui rit le plus fort ?","Qui est le plus fêtard ?","Qui est le plus sensible ?","Qui pense à l'autre en premier le matin ?",
+  "Qui est le plus jaloux des deux ?",
+  "Qui s'excuse en premier ?",
+  "Qui est le plus romantique ?",
+  "Qui a dit « je t'aime » en premier ?",
+  "Qui est le plus gourmand ?",
+  "Qui est toujours en retard ?",
+  "Qui dort le plus ?",
+  "Qui est le plus têtu ?",
+  "Qui survivrait le mieux sur une île déserte ?",
+  "Qui fait le plus de bêtises ?",
+  "Qui pleure devant les films ?",
+  "Qui est le plus drôle ?",
+  "Qui envoie le plus de messages ?",
+  "Qui boude le plus longtemps ?",
+  "Qui cuisine le mieux ?",
+  "Qui dépense le plus ?",
+  "Qui est le plus câlin ?",
+  "Qui fait le premier pas après une dispute ?",
+  "Qui oublie les dates importantes ?",
+  "Qui danse le mieux ?",
+  "Qui prend le plus de selfies ?",
+  "Qui est le plus organisé ?",
+  "Qui est le plus patient ?",
+  "Qui a le plus de caprices ?",
+  "Qui choisit toujours le resto ?",
+  "Qui se réveille le plus tôt ?",
+  "Qui rit le plus fort ?",
+  "Qui est le plus fêtard ?",
+  "Qui est le plus sensible ?",
+  "Qui pense à l'autre en premier le matin ?",
+  "Qui a fait le premier pas ?",
+  "Qui a embrassé l'autre en premier ?",
+  "Qui a le plus envie de l'autre en ce moment ?",
+  "Qui est le plus coquin des deux ?",
+  "Qui embrasse le mieux ?",
+  "Qui a le regard le plus séducteur ?",
+  "Qui craque le premier quand l'autre le provoque ?",
+  "Qui envoie les messages les plus osés ?",
+  "Qui rougit le plus facilement ?",
+  "Qui est le plus sexy au réveil ?",
+  "Qui pense le plus souvent à des choses coquines ?",
+  "Qui prend le plus souvent l'initiative ?",
+  "Qui fait le plus durer les câlins ?",
+  "Qui est le plus chatouilleux ?",
+  "Qui aime le plus les bisous dans le cou ?",
+  "Qui serait le plus partant pour une nuit à l'hôtel surprise ?",
+  "Qui serait le plus doué pour un strip-tease ?",
+  "Qui a le plus de fantasmes secrets ?",
+  "Qui résiste le moins longtemps à un regard de l'autre ?",
+  "Qui aime le plus être dominé ?",
+  "Qui aime le plus mener la danse ?",
+  "Qui fait le plus de bruit ?",
+  "Qui est le plus tactile en public ?",
+  "Qui adore le plus les massages ?",
+  "Qui donne les meilleurs massages ?",
+  "Qui a le corps le plus sensible ?",
+  "Qui est le plus doué pour les préliminaires ?",
+  "Qui a le plus de mal à cacher son désir ?",
+  "Qui serait le plus partant pour une douche à deux ?",
+  "Qui aimerait le plus essayer quelque chose de nouveau ?",
+  "Qui pense à l'autre en s'endormant ?",
+  "Qui fait le plus de rêves coquins sur l'autre ?",
+  "Qui trouve l'autre le plus irrésistible ?",
+  "Qui mordille le plus ?",
+  "Qui aime le plus les câlins tout nus sous la couette ?",
+  "Qui est le plus joueur au lit ?",
+  "Qui a le plus confiance en son corps ?",
+  "Qui serait le premier à envoyer une photo coquine ?",
+  "Qui aime le plus être regardé ?",
+  "Qui aime le plus regarder l'autre se déshabiller ?",
+  "Qui a la voix la plus sexy ?",
+  "Qui serait le plus partant pour un slow très collé ?",
+  "Qui est le plus impatient de se retrouver ?",
+  "Qui a le parfum le plus envoûtant ?",
+  "Qui fait le plus de compliments sur le physique de l'autre ?",
+  "Qui aime le plus les réveils câlins ?",
+  "Qui a le plus de mal à se concentrer quand l'autre est à côté ?",
+  "Qui fait les plus longs baisers ?",
+  "Qui serait le plus partant pour un jeu coquin ce soir ?",
+  "Qui a le plus craqué sur l'autre au début ?",
+  "Qui garde le plus de souvenirs de nos premières fois ?",
+  "Qui adore le plus être embrassé partout ?",
+  "Qui est le plus audacieux ?",
+  "Qui est le plus timide au début et le moins à la fin ?",
+  "Qui a les mains les plus baladeuses ?",
+  "Qui a le plus de mal à dire non à un câlin ?",
+  "Qui fait le plus de clins d'œil ?",
+  "Qui aime le plus les petits mots doux à l'oreille ?",
+  "Qui a la tenue la plus craquante ?",
+  "Qui est le plus fou amoureux ?",
+  "Qui ferait le premier un câlin en public ?",
+  "Qui préfère faire l'amour le matin ?",
+  "Qui préfère les nuits blanches à deux ?",
+  "Qui aime le plus les bisous volés ?",
+  "Qui serait le plus partant pour se baigner de nuit ?",
+  "Qui s'endort le premier après un câlin ?",
+  "Qui a le plus de mal à garder les mains sages ?",
+  "Qui est le plus possessif ?",
+  "Qui ferait la meilleure danse sensuelle ?",
+  "Qui trouverait l'endroit le plus fou pour un bisou ?",
+  "Qui garde les plus beaux secrets de notre couple ?",
+  "Qui supplie le plus pour un câlin ?",
+  "Qui craque le plus vite devant un décolleté ou un torse ?",
+  "Qui adore le plus quand l'autre sort de la douche ?",
+  "Qui est le plus doué pour faire monter la température ?",
+  "Qui ferait le plus de folies par amour ?",
+  "Qui aimerait le plus qu'on vive ensemble demain ?",
+  "Qui imagine déjà notre mariage ?",
+  "Qui a le plus envie d'un week-end rien qu'à deux ?",
+  "Qui est le plus fier de l'autre ?",
+  "Qui dit « je t'aime » le plus souvent ?",
+  "Qui pense que l'autre est le plus beau/la plus belle du monde ?",
+  "Qui est le plus accro à l'autre ?",
+  "Qui aurait le plus de mal à vivre sans l'autre ?",
+  "Qui est le plus gâté par l'autre ?",
+  "Qui sait le mieux rendre l'autre heureux ?",
+  "Qui a le plus changé depuis qu'on est ensemble ?",
+  "Qui ferait le premier une déclaration devant tout le monde ?",
 ];
 // Ordre mélangé fixe des questions sensuelles (identique sur les deux téléphones), sans répétition avant d'avoir tout vu
+const melange=(n,graine)=>{const o=[...Array(n).keys()];let x=graine;for(let i=n-1;i>0;i--){x=(Math.imul(x,1103515245)+12345)>>>0;const j=x%(i+1);[o[i],o[j]]=[o[j],o[i]]}return o};
+const ORDRE_QUI=melange(QUI.length,20261211);
 const ORDRE_SENSUEL=(()=>{const o=Q_SENSUEL.map((_,i)=>i);let x=20261210;for(let i=o.length-1;i>0;i--){x=(Math.imul(x,1103515245)+12345)>>>0;const j=x%(i+1);[o[i],o[j]]=[o[j],o[i]]}return o})();
 function questionSensuelle(tour){const j=Math.floor((Date.parse(quotCle)||Date.now())/864e5);return Q_SENSUEL[ORDRE_SENSUEL[((j*3+tour)%Q_SENSUEL.length+Q_SENSUEL.length)%Q_SENSUEL.length]]}
 const graine=k=>{let h=2166136261;for(const c of k){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
@@ -1862,7 +2173,7 @@ function afficherQuotidien(){
     DB.envoyer({de:MOI,plan:true,texte:`${ch==='jour'?'💭':'🔥'} ${nom(MOI)} a répondu à la question ${ch==='jour'?'du jour':'sensuelle'}. À toi ! (onglet Jeux)`});
   });
   // Qui de nous deux
-  const idx=[0,1,2,3,4].map(i=>(g+i*7)%QUI.length),rq=quot.qui||{},N=nom(ELLE);
+  const tq=Number(quot.quiTour)||0,chQ=tq?'qui'+tq:'qui',jq=Math.floor((Date.parse(quotCle)||Date.now())/864e5),idx=[0,1,2,3,4].map(i=>ORDRE_QUI[((jq*10+tq*5+i)%QUI.length+QUI.length)%QUI.length]),rq=quot[chQ]||{},N=nom(ELLE);
   let accord=0,complet=0;
   const lignes=idx.map((qi,i)=>{
     const r=rq[i]||{},m=r[MOI],s=r[ELLE];
@@ -1875,10 +2186,12 @@ function afficherQuotidien(){
       <button data-qui="${i}" data-v="moi" class="${m==='moi'?'choisi':''}" ${m?'disabled':''}>Moi</button>
       <button data-qui="${i}" data-v="toi" class="${m==='toi'?'choisi':''}" ${m?'disabled':''}>${esc(N)}</button></div>${res}</div>`;
   }).join('');
-  $('#j-qui').innerHTML=`<div class="carte"><h3><i>🤔</i>Qui de nous deux ?</h3><div class="sous">5 nouvelles questions chaque jour. Répondez chacun de votre côté, puis comparez !</div>
-    ${complet===5?`<div class="score">${accord}/5 en accord ${accord>=4?'💞':accord>=2?'😄':'🙈'}</div>`:''}${lignes}</div>`;
+  $('#j-qui').innerHTML=`<div class="carte"><h3><i>🤔</i>Qui de nous deux ?</h3><div class="sous">Série n°${tq+1} du jour. Répondez chacun de votre côté, puis comparez !</div>
+    ${complet===5?`<div class="score">${accord}/5 en accord ${accord>=4?'💞':accord>=2?'😄':'🙈'}</div>`:''}${lignes}
+    <div style="text-align:center;margin-top:.8rem"><button class="petit-btn" id="autreQui">🔄 5 autres questions</button></div></div>`;
+  $('#autreQui').onclick=()=>{DB.majQuotidien(quotCle,{quiTour:tq+1});quot.quiTour=tq+1;afficherQuotidien()};
   document.querySelectorAll('#j-qui [data-qui]').forEach(b=>b.onclick=()=>{
-    DB.majQuotidien(quotCle,{qui:{[b.dataset.qui]:{[MOI]:b.dataset.v}}});const r=b.getBoundingClientRect();eclat(r.left+r.width/2,r.top,16);
+    DB.majQuotidien(quotCle,{[chQ]:{[b.dataset.qui]:{[MOI]:b.dataset.v}}});const r=b.getBoundingClientRect();eclat(r.left+r.width/2,r.top,16);
   });
 }
 setInterval(()=>{if(MOI&&quotCle!==cle(new Date()))ouvrirQuotidien()},60000);
