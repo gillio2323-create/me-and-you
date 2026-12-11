@@ -912,6 +912,7 @@ if(DEMO){
       async historique(){return Object.entries(C.jours).map(([k,v])=>({k,v})).sort((a,b)=>a.k<b.k?1:-1)},
       ecouterListes:cb=>ecoute('listes',()=>cb({...C.listes})),
       async ajouterListe(cat,it){C.listes[cat]=[...(C.listes[cat]||[]),it];emettre('listes')},
+      async importerGif(src){await new Promise(r=>setTimeout(r,300));return {url:src,type:'image'}},
       async uploader(f,prog){prog(40);await new Promise(r=>setTimeout(r,400));prog(100);return {url:URL.createObjectURL(f),type:f.type.startsWith('video')?'video':'image'}},
       ecouterAlbums:cb=>ecoute('albums',()=>cb(C.albums.slice().sort((a,b)=>a.date<b.date?1:-1))),
       async creerAlbum(a){const id='al'+Date.now();C.albums.push({id,...a,cree:Date.now()});emettre('albums');return id},
@@ -965,6 +966,10 @@ if(DEMO){
     async historique(){const s=await F.getDocs(F.query(F.collection(fs,'jours'),F.orderBy(F.documentId(),'desc'),F.limit(14)));return s.docs.map(d=>({k:d.id,v:d.data()}))},
     ecouterListes:cb=>F.onSnapshot(F.doc(fs,'listes','perso'),d=>cb(d.data()||{})),
     ajouterListe:(cat,it)=>F.setDoc(F.doc(fs,'listes','perso'),{[cat]:F.arrayUnion(it)},{merge:true}),
+    async importerGif(src){
+      const idToken=await (auth.currentUser?auth.currentUser.getIdToken():null);if(!idToken)throw new Error('non connecté');
+      const r=await fetch(CONFIG.notifications.relais.replace(/\/$/,'')+'/gif',{method:'POST',headers:{'Content-Type':'application/json','X-Id-Token':idToken},body:JSON.stringify({source:src})});
+      const d=await r.json().catch(()=>({}));if(!r.ok||!d.url)throw new Error(d.erreur||('erreur '+r.status));return d},
     async uploader(f,prog){
       const idToken=await (auth.currentUser?auth.currentUser.getIdToken():null);if(!idToken)throw new Error('non connecté');
       return new Promise((ok,ko)=>{
@@ -1006,7 +1011,7 @@ if(DEMO)$('#bandeauDemo').classList.remove('cache');
 const trouve=(obj,e)=>{const k=Object.keys(obj).find(k=>k.toLowerCase()===e);return k?obj[k]:null};
 const nom=e=>trouve(CONFIG.personnes,e)||'?';
 // ---------- Mises à jour : nouvelle version => reconnexion obligatoire ----------
-const VERSION_APP='2026-12-11-3';
+const VERSION_APP='2026-12-11-4';
 let versionVue=null;try{versionVue=localStorage.getItem('mu-version')}catch(_){}
 const majImposee=!DEMO&&versionVue!==VERSION_APP;
 async function verifierMaj(){
@@ -1372,9 +1377,10 @@ async function chargerGifs(q){
     if(!l.length){g.innerHTML='<div class="vide">Aucun GIF trouvé 🙈</div>';return}
     g.innerHTML='';l.forEach(x=>{const im=document.createElement('img');im.loading='lazy';im.alt=x.title||'GIF';
       im.src=x.images.fixed_width.url;
-      im.onclick=()=>{const src=(x.images.downsized_medium||x.images.downsized||x.images.original||x.images.fixed_width).url;
-        $('#panneauGif').classList.remove('actif');
-        DB.envoyer({de:MOI,media:{url:src,type:'image',gif:true}}).catch(err=>toast('GIF non envoyé 😢 '+(err?.code||'')));
+      im.onclick=async()=>{const src=(x.images.downsized_medium||x.images.downsized||x.images.original||x.images.fixed_width).url;
+        $('#panneauGif').classList.remove('actif');toast('🎞️ Envoi du GIF…');
+        let url=src;try{url=(await DB.importerGif(src)).url}catch(_){/* relais indisponible : on garde le lien GIPHY */}
+        DB.envoyer({de:MOI,media:{url,type:'image',gif:true}}).catch(err=>toast('GIF non envoyé 😢 '+(err?.code||'')));
         const r=$('#btnGif').getBoundingClientRect();eclat(r.left+22,r.top,14)};
       g.appendChild(im)})}
   catch(_){if(n===gifReq)g.innerHTML='<div class="vide">Impossible de charger les GIFs, vérifie ta connexion.</div>'}
@@ -1391,7 +1397,7 @@ $('#btnGif').onclick=()=>{$('#panneauGif').classList.add('actif');
 $('#panneauGif').onclick=e=>{if(e.target.id==='panneauGif')$('#panneauGif').classList.remove('actif')};
 $('#fichier').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  const md=await televerser(f,'#progMsg');if(md)DB.envoyer({de:MOI,media:{url:md.url,type:md.type}});
+  const estGif=f.type==='image/gif';const md=await televerser(f,'#progMsg');if(md)DB.envoyer({de:MOI,media:{url:md.url,type:md.type,...(estGif?{gif:true}:{})}});
 };
 async function televerser(f,barre){
   if(f.type.startsWith('video')&&f.size>95e6){toast(`« ${f.name} » est trop lourde (95 Mo max)`);return null}
