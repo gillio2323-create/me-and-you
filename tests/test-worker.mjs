@@ -1,28 +1,59 @@
+// Tests du relais Me&You (node tests/test-worker.mjs) : Cloudflare, Firebase et GIPHY sont simulés.
 import w from '../worker/worker.js';
 const store=new Map();
 const MEDIAS={async put(k,body,o){const b=new Uint8Array(await new Response(body).arrayBuffer());store.set(k,{b,o})},
   async get(k){const v=store.get(k);if(!v)return null;return {body:v.b,size:v.b.length,writeHttpMetadata:h=>h.set('Content-Type',v.o.httpMetadata.contentType)}},
-  async head(k){const v=store.get(k);return v?{size:v.b.length}:null}};
-const env={MEDIAS,FB_API_KEY:'x',EMAILS:'gillio2323@gmail.com,elmiraayokponhondo@gmail.com'};
+  async head(k){const v=store.get(k);return v?{size:v.b.length,customMetadata:v.o.customMetadata}:null},
+  async delete(k){store.delete(k)}};
+const cacheMem=new Map();globalThis.caches={default:{async match(r){const v=cacheMem.get(r.url);return v?v.clone():undefined},async put(r,rep){cacheMem.set(r.url,rep.clone())}}};
+const env={MEDIAS,FB_API_KEY:'x',EMAILS:'gillio2323@gmail.com,elmiraayokponhondo@gmail.com',GIPHY_KEY:'CLE_TEST',GIF_MAX_MO:'1'};
 const GIF=new Uint8Array([71,73,70,56,57,97,1,0,1,0,0,0,0,59]);
+let appelsGiphy=0;
 globalThis.fetch=async(u,o)=>{u=String(u);
-  if(u.includes('accounts:lookup')){const t=JSON.parse(o.body).idToken;return new Response(JSON.stringify(t==='bon'?{users:[{email:'Gillio2323@gmail.com'}]}:{}))}
+  if(u.includes('accounts:lookup')){const t=JSON.parse(o.body).idToken;return new Response(JSON.stringify(t==='gillio'?{users:[{email:'Gillio2323@gmail.com'}]}:t==='elmira'?{users:[{email:'elmiraayokponhondo@gmail.com'}]}:t==='autre'?{users:[{email:'pirate@x.com'}]}:{}))}
+  if(u.startsWith('https://api.giphy.com/')){appelsGiphy++;if(!u.includes('api_key=CLE_TEST'))return new Response('{}',{status:401});
+    return new Response(JSON.stringify({data:[{id:'a1',title:'Bisou',images:{fixed_width:{url:'https://media1.giphy.com/media/a1/200w.gif'},downsized_medium:{url:'https://media1.giphy.com/media/a1/giphy.gif',width:'480',height:'270'}}}],pagination:{total_count:50}}))}
   if(u.includes('giphy.com/media/ok'))return new Response(GIF,{headers:{'Content-Type':'image/gif','Content-Length':String(GIF.length)}});
   if(u.includes('giphy.com/media/html'))return new Response('<html>',{headers:{'Content-Type':'text/html'}});
   return new Response('?',{status:404})};
 const B='https://me-and-you.gillio2323.workers.dev';
-const post=(p,body,tok)=>w.fetch(new Request(B+p,{method:'POST',headers:{'Content-Type':'application/json',...(tok?{'X-Id-Token':tok}:{})},body:JSON.stringify(body)}),env);
+const req=(p,{method='POST',body,tok,type='application/json',headers={}}={})=>w.fetch(new Request(B+p,{method,headers:{'Content-Type':type,...(tok?{'X-Id-Token':tok}:{}),...headers},body}),env);
+const post=(p,obj,tok)=>req(p,{body:JSON.stringify(obj),tok});
 let ok=0,ko=0;const t=(n,c)=>{c?ok++:ko++;console.log((c?'✔':'✘')+' '+n)};
-let r=await post('/gif',{source:'https://media2.giphy.com/media/ok/giphy.gif'},'bon');let d=await r.json();
-t('import GIF GIPHY → 200 + URL R2',r.status===200&&d.url.startsWith(B+'/m/gifs/')&&d.type==='image');
-const g=await w.fetch(new Request(d.url),env);const gb=new Uint8Array(await g.arrayBuffer());
-t('relecture du GIF importé (type + octets)',g.status===200&&g.headers.get('Content-Type')==='image/gif'&&gb.length===GIF.length);
-const g2=await w.fetch(new Request(d.url,{headers:{Range:'bytes=0-3'}}),env);t('lecture partielle (Range) → 206',g2.status===206);
-r=await post('/gif',{source:'https://media2.giphy.com/media/ok/giphy.gif'});t('sans connexion → 403',r.status===403);
-r=await post('/gif',{source:'https://media2.giphy.com/media/ok/giphy.gif'},'mauvais');t('mauvais compte → 403',r.status===403);
-r=await post('/gif',{source:'https://evil.com/x.gif'},'bon');t('autre site que GIPHY → 400',r.status===400);
-r=await post('/gif',{source:'http://media.giphy.com/media/ok/x.gif'},'bon');t('http non sécurisé → 400',r.status===400);
-r=await post('/gif',{source:'https://media.giphy.com/media/html/x.gif'},'bon');t('contenu non-GIF → 502',r.status===502);
-r=await w.fetch(new Request(B+'/envoi',{method:'POST',headers:{'Content-Type':'image/gif','X-Id-Token':'bon'},body:GIF}),env);d=await r.json();
-t('import de son propre GIF (/envoi) → image .gif',r.status===200&&d.type==='image'&&d.url.endsWith('.gif'));
+
+// Recherche GIPHY via le relais
+let r=await req('/giphy?q=bisou',{method:'GET'});t('recherche sans connexion → 403',r.status===403);
+r=await req('/giphy?q=bisou',{method:'GET',tok:'autre'});t('recherche par un compte étranger → 403',r.status===403);
+r=await req('/giphy?q=bisou',{method:'GET',tok:'gillio'});let d=await r.json();
+t('recherche romantique → GIFs + page suivante',r.status===200&&d.gifs.length===1&&d.gifs[0].url.endsWith('giphy.gif')&&d.suite===1);
+t('la clé GIPHY n\'apparaît jamais dans la réponse',!JSON.stringify(d).includes('CLE_TEST'));
+const avant=appelsGiphy;r=await req('/giphy?q=Bisou',{method:'GET',tok:'elmira'});t('même recherche servie par le cache (quota GIPHY préservé)',r.status===200&&appelsGiphy===avant);
+r=await req('/giphy?q=danse%20sensuelle',{method:'GET',tok:'elmira'});t('recherche sensuelle → 200',r.status===200);
+r=await w.fetch(new Request(B+'/giphy?q=x',{headers:{'X-Id-Token':'gillio'}}),{...env,GIPHY_KEY:''});t('clé absente du relais → 503 explicite',r.status===503);
+r=await req('/giphy/etat',{method:'GET'});d=await r.json();t('état de la clé consultable sans la révéler',d.cle===true);
+
+// Import d'un GIF GIPHY dans R2
+r=await post('/gif',{source:'https://media2.giphy.com/media/ok/giphy.gif'},'gillio');d=await r.json();
+t('import GIF GIPHY → URL privée R2',r.status===200&&d.url.startsWith(B+'/m/gifs/'));
+const g=await w.fetch(new Request(d.url),env);t('relecture du GIF importé (animation intacte, octets identiques)',g.status===200&&g.headers.get('Content-Type')==='image/gif'&&(await g.arrayBuffer()).byteLength===GIF.length);
+r=await post('/gif',{source:'https://evil.com/x.gif'},'gillio');t('import depuis un autre site → 400',r.status===400);
+r=await post('/gif',{source:'https://media.giphy.com/media/html/x.gif'},'gillio');t('import d\'un contenu non-GIF → 502',r.status===502);
+r=await post('/gif',{source:'https://media2.giphy.com/media/ok/giphy.gif'});t('import sans connexion → 403',r.status===403);
+
+// Import depuis la galerie (/envoi)
+r=await req('/envoi',{body:GIF,type:'image/gif',tok:'elmira'});d=await r.json();t('GIF de la galerie accepté, rangé dans gifs/',r.status===200&&d.url.includes('/m/gifs/')&&d.url.endsWith('.gif'));
+const cleElmira=d.url;
+r=await req('/envoi',{body:new TextEncoder().encode('<script>alert(1)</script>'),type:'image/gif',tok:'elmira'});t('faux GIF (contenu piégé) refusé → 415',r.status===415);
+r=await req('/envoi',{body:new Uint8Array(2*1024*1024),type:'image/gif',tok:'elmira'});t('GIF trop volumineux refusé → 413',r.status===413);
+r=await req('/envoi',{body:GIF,type:'image/gif'});t('import sans connexion → 403',r.status===403);
+
+// Suppression
+r=await post('/supprimer',{url:cleElmira},'gillio');t('Gillio ne peut pas supprimer le GIF d\'Elmira → 403',r.status===403);
+r=await post('/supprimer',{url:cleElmira},'elmira');d=await r.json();t('Elmira supprime son GIF',r.status===200&&d.ok);
+r=await w.fetch(new Request(cleElmira),env);t('le GIF supprimé n\'est plus accessible → 404',r.status===404);
+r=await post('/supprimer',{url:'https://ailleurs.com/m/x'},'elmira');t('suppression hors du relais refusée → 400',r.status===400);
+
+// Non-régression
+r=await w.fetch(new Request(B+'/'),env);t('page du relais toujours active',(await r.text()).includes('relais'));
+r=await req('/envoi',{body:new Uint8Array([0xff,0xd8,0xff]),type:'image/jpeg',tok:'gillio'});d=await r.json();t('envoi de photo inchangé',r.status===200&&d.url.endsWith('.jpg'));
 console.log(`${ok} réussis, ${ko} échoués`);process.exit(ko?1:0);

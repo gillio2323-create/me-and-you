@@ -6,6 +6,8 @@
 //    EMAILS           (Texte)  : vos deux e-mails séparés par une virgule
 //    TURN_KEY_ID      (Texte)  : identifiant de la clé TURN Cloudflare (pour les appels)
 //    TURN_KEY_TOKEN   (Secret) : jeton API de la clé TURN Cloudflare (pour les appels)
+//    GIPHY_KEY        (Secret) : clé API GIPHY (recherche de GIFs, jamais exposée dans l'appli)
+//    GIF_MAX_MO       (Texte, facultatif) : taille maximale d'un GIF importé, en Mo (20 par défaut)
 //  Liaison R2 (Settings → Bindings) :
 //    MEDIAS           (Bucket R2) : stockage des photos, vidéos et vocaux
 // =====================================================================
@@ -56,7 +58,62 @@ export default {
       return new Response(obj.body, { headers: h });
     }
 
+    // A bis) Recherche GIPHY via le relais (la clé reste secrète côté serveur)
+    if (req.method === 'GET' && url.pathname === '/giphy/etat') return json({ cle: !!env.GIPHY_KEY });
+    if (req.method === 'GET' && url.pathname === '/giphy') {
+      try {
+        const email = await verifier(req.headers.get('X-Id-Token'), env);
+        if (!email) return json({ erreur: 'non autorisé' }, 403);
+        if (!env.GIPHY_KEY) return json({ erreur: 'clé GIPHY absente du relais' }, 503);
+        const q = (url.searchParams.get('q') || '').trim().slice(0, 60);
+        const offset = Math.max(0, Math.min(4900, parseInt(url.searchParams.get('offset') || '0', 10) || 0));
+        const cacheCle = new Request(`${url.origin}/__cache/giphy?q=${encodeURIComponent(q.toLowerCase())}&offset=${offset}`);
+        const cache = caches.default;
+        let rep = await cache.match(cacheCle);
+        if (!rep) {
+          const api = q
+            ? `https://api.giphy.com/v1/gifs/search?api_key=${env.GIPHY_KEY}&q=${encodeURIComponent(q)}&limit=24&offset=${offset}&rating=r&lang=fr`
+            : `https://api.giphy.com/v1/gifs/trending?api_key=${env.GIPHY_KEY}&limit=24&offset=${offset}&rating=r`;
+          const r = await fetch(api);
+          if (!r.ok) return json({ erreur: 'GIPHY indisponible (' + r.status + ')' }, 502);
+          const d = await r.json();
+          const gifs = (d.data || []).filter(x => x.images?.fixed_width?.url).map(x => {
+            const grand = x.images.downsized_medium || x.images.downsized || x.images.original || x.images.fixed_width;
+            return { id: x.id, titre: String(x.title || '').slice(0, 80), apercu: x.images.fixed_width.url,
+              url: grand.url, l: Number(grand.width) || null, h: Number(grand.height) || null };
+          });
+          const total = d.pagination?.total_count ?? 0;
+          rep = new Response(JSON.stringify({ gifs, suite: offset + gifs.length < total && gifs.length ? offset + gifs.length : null }),
+            { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600' } });
+          await cache.put(cacheCle, rep.clone());
+        }
+        return new Response(rep.body, { headers: { ...cors, 'Content-Type': 'application/json' } });
+      } catch (e) {
+        return json({ erreur: String(e && e.message || e) }, 500);
+      }
+    }
+
     if (req.method !== 'POST') return new Response('Me&You ♡ — relais d\'alertes actif', { headers: cors });
+
+    // C) Supprimer un média de R2 (seulement par la personne qui l'a envoyé)
+    if (url.pathname === '/supprimer') {
+      try {
+        if (!env.MEDIAS) return json({ erreur: 'stockage non relié' }, 500);
+        const email = await verifier(req.headers.get('X-Id-Token'), env);
+        if (!email) return json({ erreur: 'non autorisé' }, 403);
+        const { url: cible } = await req.json();
+        const prefixe = `${url.origin}/m/`;
+        if (typeof cible !== 'string' || !cible.startsWith(prefixe)) return json({ erreur: 'adresse invalide' }, 400);
+        const cle = decodeURIComponent(cible.slice(prefixe.length));
+        const tete = await env.MEDIAS.head(cle);
+        if (!tete) return json({ ok: true, deja: true });
+        if ((tete.customMetadata?.par || '').toLowerCase() !== email) return json({ erreur: 'ce média ne t\'appartient pas' }, 403);
+        await env.MEDIAS.delete(cle);
+        return json({ ok: true });
+      } catch (e) {
+        return json({ erreur: String(e && e.message || e) }, 500);
+      }
+    }
 
     // B bis) Importer un GIF GIPHY dans R2 (copie privée, il reste visible même si GIPHY le retire)
     if (url.pathname === '/gif') {
@@ -71,7 +128,7 @@ export default {
         const r = await fetch(src.toString());
         const type = (r.headers.get('Content-Type') || '').split(';')[0].trim();
         if (!r.ok || !['image/gif', 'image/webp'].includes(type)) return json({ erreur: 'GIF introuvable' }, 502);
-        if (Number(r.headers.get('Content-Length') || 0) > 15 * 1024 * 1024) return json({ erreur: 'GIF trop lourd' }, 413);
+        if (Number(r.headers.get('Content-Length') || 0) > (Number(env.GIF_MAX_MO) || 20) * 1024 * 1024) return json({ erreur: 'GIF trop lourd' }, 413);
         const cle = `gifs/${crypto.randomUUID()}.${type === 'image/webp' ? 'webp' : 'gif'}`;
         await env.MEDIAS.put(cle, r.body, { httpMetadata: { contentType: type }, customMetadata: { par: email, source: src.toString().slice(0, 300) } });
         return json({ url: `${url.origin}/m/${cle}`, type: 'image' });
@@ -89,11 +146,23 @@ export default {
         const type = (req.headers.get('Content-Type') || 'application/octet-stream').split(';')[0].trim();
         const taille = Number(req.headers.get('Content-Length') || 0);
         if (taille > 99 * 1024 * 1024) return json({ erreur: 'fichier trop lourd (99 Mo max)' }, 413);
+        let corps = req.body;
+        if (type === 'image/gif' || type === 'image/webp') {
+          const maxGif = (Number(env.GIF_MAX_MO) || 20) * 1024 * 1024;
+          if (taille > maxGif) return json({ erreur: `GIF trop lourd (${Math.round(maxGif / 1048576)} Mo max)` }, 413);
+          const octets = new Uint8Array(await req.arrayBuffer());
+          if (octets.length > maxGif) return json({ erreur: `GIF trop lourd (${Math.round(maxGif / 1048576)} Mo max)` }, 413);
+          const entete = String.fromCharCode(...octets.slice(0, 12));
+          const vrai = type === 'image/gif' ? /^GIF8[79]a/.test(entete) : entete.startsWith('RIFF') && entete.slice(8, 12) === 'WEBP';
+          if (!vrai) return json({ erreur: 'le fichier n\'est pas un vrai GIF' }, 415);
+          corps = octets;
+        }
         const ext = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp', 'image/heic': 'heic',
           'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'audio/webm': 'webm', 'audio/mp4': 'm4a',
           'audio/ogg': 'ogg', 'audio/mpeg': 'mp3' })[type] || 'bin';
-        const cle = `${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}${crypto.randomUUID().slice(0, 8)}.${ext}`;
-        await env.MEDIAS.put(cle, req.body, { httpMetadata: { contentType: type }, customMetadata: { par: email } });
+        const dossier = ext === 'gif' ? 'gifs' : new Date().toISOString().slice(0, 7);
+        const cle = `${dossier}/${crypto.randomUUID()}${crypto.randomUUID().slice(0, 8)}.${ext}`;
+        await env.MEDIAS.put(cle, corps, { httpMetadata: { contentType: type }, customMetadata: { par: email } });
         const genre = type.startsWith('video') ? 'video' : type.startsWith('audio') ? 'audio' : 'image';
         return json({ url: `${url.origin}/m/${cle}`, type: genre === 'audio' ? 'video' : genre });
       } catch (e) {
