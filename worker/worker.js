@@ -8,6 +8,7 @@
 //    TURN_KEY_TOKEN   (Secret) : jeton API de la clé TURN Cloudflare (pour les appels)
 //    GIPHY_KEY        (Secret) : clé API GIPHY (recherche de GIFs, jamais exposée dans l'appli)
 //    GIF_MAX_MO       (Texte, facultatif) : taille maximale d'un GIF importé, en Mo (20 par défaut)
+//    STICKER_MAX_MO   (Texte, facultatif) : taille maximale d'un sticker importé, en Mo (5 par défaut)
 //  Liaison R2 (Settings → Bindings) :
 //    MEDIAS           (Bucket R2) : stockage des photos, vidéos et vocaux
 // =====================================================================
@@ -19,7 +20,7 @@ export default {
     const cors = {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, X-Id-Token, X-Nom, Range',
+      'Access-Control-Allow-Headers': 'Content-Type, X-Id-Token, X-Nom, X-Dossier, Range',
     };
     const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
 
@@ -147,20 +148,24 @@ export default {
         const taille = Number(req.headers.get('Content-Length') || 0);
         if (taille > 99 * 1024 * 1024) return json({ erreur: 'fichier trop lourd (99 Mo max)' }, 413);
         let corps = req.body;
-        if (type === 'image/gif' || type === 'image/webp') {
-          const maxGif = (Number(env.GIF_MAX_MO) || 20) * 1024 * 1024;
+        const sticker = req.headers.get('X-Dossier') === 'stickers';
+        if (sticker && !['image/gif', 'image/webp', 'image/png'].includes(type)) return json({ erreur: 'format de sticker non accepté' }, 415);
+        if (type === 'image/gif' || type === 'image/webp' || sticker) {
+          const maxGif = (sticker ? (Number(env.STICKER_MAX_MO) || 5) : (Number(env.GIF_MAX_MO) || 20)) * 1024 * 1024;
           if (taille > maxGif) return json({ erreur: `GIF trop lourd (${Math.round(maxGif / 1048576)} Mo max)` }, 413);
           const octets = new Uint8Array(await req.arrayBuffer());
           if (octets.length > maxGif) return json({ erreur: `GIF trop lourd (${Math.round(maxGif / 1048576)} Mo max)` }, 413);
           const entete = String.fromCharCode(...octets.slice(0, 12));
-          const vrai = type === 'image/gif' ? /^GIF8[79]a/.test(entete) : entete.startsWith('RIFF') && entete.slice(8, 12) === 'WEBP';
-          if (!vrai) return json({ erreur: 'le fichier n\'est pas un vrai GIF' }, 415);
+          const vrai = type === 'image/gif' ? /^GIF8[79]a/.test(entete)
+            : type === 'image/png' ? octets[0] === 0x89 && entete.slice(1, 4) === 'PNG'
+            : entete.startsWith('RIFF') && entete.slice(8, 12) === 'WEBP';
+          if (!vrai) return json({ erreur: sticker ? 'le fichier n\'est pas un vrai sticker' : 'le fichier n\'est pas un vrai GIF' }, 415);
           corps = octets;
         }
         const ext = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp', 'image/heic': 'heic',
           'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'audio/webm': 'webm', 'audio/mp4': 'm4a',
           'audio/ogg': 'ogg', 'audio/mpeg': 'mp3' })[type] || 'bin';
-        const dossier = ext === 'gif' ? 'gifs' : new Date().toISOString().slice(0, 7);
+        const dossier = sticker ? 'stickers' : ext === 'gif' ? 'gifs' : new Date().toISOString().slice(0, 7);
         const cle = `${dossier}/${crypto.randomUUID()}${crypto.randomUUID().slice(0, 8)}.${ext}`;
         await env.MEDIAS.put(cle, corps, { httpMetadata: { contentType: type }, customMetadata: { par: email } });
         const genre = type.startsWith('video') ? 'video' : type.startsWith('audio') ? 'audio' : 'image';

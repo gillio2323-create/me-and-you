@@ -15,6 +15,13 @@ service firebase.storage {
         && request.resource.contentType == 'image/gif';
       allow delete: if nousDeux();
     }
+    match /stickers/{fichier} {
+      allow read: if nousDeux();
+      allow write: if nousDeux()
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType in ['image/webp', 'image/png', 'image/gif'];
+      allow delete: if nousDeux();
+    }
     match /{tout=**} {
       allow read, write: if false;
     }

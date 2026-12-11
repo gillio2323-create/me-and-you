@@ -16,6 +16,9 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1')
     pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    jz=os.environ.get('JSZIP','/tmp/jz/package/dist/jszip.min.js')
+    async def cdn(route): await route.fulfill(status=200,content_type='application/javascript',body=open(jz,'rb').read(),headers={'Access-Control-Allow-Origin':'*'})
+    await pg.route('https://cdn.jsdelivr.net/**',cdn)
     await pg.goto('http://localhost:8765/index.html');await pg.wait_for_timeout(2500)
     for rep in ['newland beach','voiture','policier','clayface']:
       if not await pg.is_visible('#vRep'):break
@@ -68,11 +71,47 @@ async def main():
     await pg.locator('#gifGrille .retirer').first.click();await pg.locator('#gifGrille .retirer').first.click();await pg.wait_for_timeout(500)
     t('   retrait d\'un GIF de la bibliothèque (double confirmation)',await pg.locator('#gifGrille .case').count()==0)
     await pg.mouse.click(195,60);await pg.wait_for_timeout(300)
+    # stickers WhatsApp
+    import io,zipfile
+    from PIL import Image as I
+    def octets(im,fmt,**k):
+      b=io.BytesIO();im.save(b,fmt,**k);return b.getvalue()
+    tr=I.new('RGBA',(96,96),(0,0,0,0));[tr.putpixel((x,y),(255,80,140,255)) for x in range(20,76) for y in range(20,76)]
+    anim=[I.new('RGBA',(96,96),c) for c in [(255,143,171,255),(196,181,255,180),(127,224,216,120)]]
+    webp_a=octets(anim[0],'WEBP',save_all=True,append_images=anim[1:],duration=150,loop=0)
+    webp_f=octets(tr,'WEBP',lossless=True);png=octets(tr,'PNG')
+    z=io.BytesIO()
+    with zipfile.ZipFile(z,'w') as zf:
+      zf.writestr('WhatsApp Stickers/STK-001.webp',webp_a);zf.writestr('WhatsApp Stickers/STK-002.webp',webp_f);zf.writestr('notes.txt','x')
+    await pg.click('#btnGif');await pg.wait_for_timeout(400);await pg.click('#gifOnglets [data-o=stickers]');await pg.wait_for_timeout(400)
+    t('stickers : onglet vide avec invitation à importer',await pg.locator('#gifGrille .vide').count()==1)
+    await pg.set_input_files('#stkFichiers',files=[{'name':'anime.webp','mimeType':'image/webp','buffer':webp_a},{'name':'fixe.webp','mimeType':'image/webp','buffer':webp_f},
+      {'name':'transparent.png','mimeType':'image/png','buffer':png},{'name':'pas-image.webp','mimeType':'image/webp','buffer':b'bonjour'*10}]);await pg.wait_for_timeout(1500)
+    t('import multiple : aperçu de 4 fichiers dont 1 refusé',await pg.locator('#gifLot .el').count()==4 and await pg.locator('#gifLot .el.ko').count()==1)
+    lab=await pg.locator('#gifLot .el small').all_text_contents()
+    t('WebP animé détecté comme animé, WebP fixe et PNG reconnus',lab[:3]==['animé','WEBP','PNG'])
+    await pg.screenshot(path='/tmp/ui-5-lot.png')
+    await pg.click('#stkLotAnnuler');await pg.wait_for_timeout(300)
+    t('annulation de l\'import',not await pg.is_visible('#stkLotVue') and await pg.locator('#gifGrille .case').count()==0)
+    await pg.set_input_files('#stkFichiers',files=[{'name':'anime.webp','mimeType':'image/webp','buffer':webp_a},{'name':'transparent.png','mimeType':'image/png','buffer':png}]);await pg.wait_for_timeout(1000)
+    await pg.click('#stkLotOk');await pg.wait_for_timeout(2500)
+    t('2 stickers importés avec progression puis bibliothèque',await pg.locator('#gifGrille .case').count()==2)
+    await pg.click('#gifImport');await pg.set_input_files('#stkFichiers',files=[{'name':'stickers.zip','mimeType':'application/zip','buffer':z.getvalue()}]);await pg.wait_for_timeout(2500)
+    t('archive ZIP WhatsApp : 2 stickers extraits (le .txt ignoré)',await pg.locator('#gifLot .el').count()==2 and await pg.locator('#gifLot .el.ko').count()==0)
+    await pg.click('#stkLotOk');await pg.wait_for_timeout(2500)
+    t('stickers du ZIP ajoutés',await pg.locator('#gifGrille .case').count()==4)
+    await pg.screenshot(path='/tmp/ui-6-stickers.png')
+    avant=await nb()
+    await pg.locator('#gifGrille .case img').first.click();await pg.wait_for_timeout(300);await pg.click('#gifEnvoyer');await pg.wait_for_timeout(1200)
+    t('envoi d\'un sticker (sans cadre, transparence conservée)',await nb()>avant and await pg.locator('#fil .media.sticker').count()>=1)
+    bt=await pg.evaluate("async()=>{const i=[...document.querySelectorAll('#fil .media.sticker img')].pop();const b=await (await fetch(i.src)).blob();return b.type}")
+    t('format d\'origine conservé (pas de conversion en JPEG)',bt in ('image/webp','image/png','image/gif'))
+
     # historique + non-régression
     await pg.click('button[data-o="o-jeux"]');await pg.wait_for_timeout(500)
     t('14. non-régression : onglet Jeux toujours accessible',await pg.is_visible('#o-jeux'))
     await pg.click('button[data-o="o-msg"]');await pg.wait_for_timeout(500)
-    t('11. historique : les 3 GIFs restent dans la discussion',await nb()>=m0+3)
+    t('11. historique : GIFs et stickers restent dans la discussion',await nb()>=m0+4)
     await pg.fill('#texte','Message texte après les GIFs');await pg.click('#envoyer');await pg.wait_for_timeout(800)
     txt=await pg.locator('#fil .msg').all_text_contents()
     t('14. non-régression : envoi d\'un message texte',any('Message texte après les GIFs' in x for x in txt) and await pg.input_value('#texte')=='')

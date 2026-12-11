@@ -47,6 +47,15 @@ r=await req('/envoi',{body:new TextEncoder().encode('<script>alert(1)</script>')
 r=await req('/envoi',{body:new Uint8Array(2*1024*1024),type:'image/gif',tok:'elmira'});t('GIF trop volumineux refusé → 413',r.status===413);
 r=await req('/envoi',{body:GIF,type:'image/gif'});t('import sans connexion → 403',r.status===403);
 
+// Stickers (WhatsApp)
+const PNG=new Uint8Array([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,0,0,0,0]);
+const WEBP=new TextEncoder().encode('RIFF\x10\x00\x00\x00WEBPVP8X');
+r=await req('/envoi',{body:WEBP,type:'image/webp',tok:'gillio',headers:{'X-Dossier':'stickers'}});d=await r.json();t('sticker WebP accepté, rangé dans stickers/',r.status===200&&d.url.includes('/m/stickers/')&&d.url.endsWith('.webp'));
+r=await req('/envoi',{body:PNG,type:'image/png',tok:'gillio',headers:{'X-Dossier':'stickers'}});d=await r.json();t('sticker PNG accepté (format conservé)',r.status===200&&d.url.endsWith('.png'));
+r=await req('/envoi',{body:PNG,type:'image/webp',tok:'gillio',headers:{'X-Dossier':'stickers'}});t('sticker dont le contenu ne correspond pas au type → 415',r.status===415);
+r=await req('/envoi',{body:new Uint8Array([0xff,0xd8,0xff]),type:'image/jpeg',tok:'gillio',headers:{'X-Dossier':'stickers'}});t('format non autorisé pour un sticker → 415',r.status===415);
+r=await w.fetch(new Request(B+'/envoi',{method:'POST',headers:{'Content-Type':'image/png','X-Id-Token':'gillio','X-Dossier':'stickers'},body:new Uint8Array(6*1024*1024)}),{...env,STICKER_MAX_MO:'5'});t('sticker trop lourd (> 5 Mo) → 413',r.status===413);
+
 // Suppression
 r=await post('/supprimer',{url:cleElmira},'gillio');t('Gillio ne peut pas supprimer le GIF d\'Elmira → 403',r.status===403);
 r=await post('/supprimer',{url:cleElmira},'elmira');d=await r.json();t('Elmira supprime son GIF',r.status===200&&d.ok);
