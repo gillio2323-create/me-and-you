@@ -19,6 +19,7 @@ async def main():
     jz=os.environ.get('JSZIP','/tmp/jz/package/dist/jszip.min.js')
     async def cdn(route): await route.fulfill(status=200,content_type='application/javascript',body=open(jz,'rb').read(),headers={'Access-Control-Allow-Origin':'*'})
     await pg.route('https://cdn.jsdelivr.net/**',cdn)
+    await pg.add_init_script("for(const k of ['mu-ouvert','nd-ouvert'])sessionStorage.setItem(k,'moi@demo')")
     await pg.goto('http://localhost:8765/index.html');await pg.wait_for_timeout(2500)
     for rep in ['newland beach','voiture','policier','clayface']:
       if not await pg.is_visible('#vRep'):break
